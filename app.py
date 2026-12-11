@@ -5,7 +5,7 @@ import time
 supabase = create_client(st.secrets["SUPABASE_URL"], st.secrets["SUPABASE_KEY"])
 
 st.set_page_config(page_title="Chat Grupo", page_icon="💬")
-st.title("💬 Nuestro Chat")
+st.title("💬 Chat del choro Diego con Ariette")
 
 if "nombre" not in st.session_state:
     st.session_state.nombre = ""
