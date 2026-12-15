@@ -3,6 +3,9 @@ from supabase import create_client
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
+GRUPOS = {
+    "💕 Amor": ["Diego", "Ariette"],
+}
 supabase = create_client(st.secrets["SUPABASE_URL"], st.secrets["SUPABASE_KEY"])
 
 USUARIOS = {
@@ -34,8 +37,9 @@ if st.sidebar.button("Cerrar sesión"):
     del st.session_state.usuario
     st.rerun()
 
-opciones = ["Todos"] + [u for u in USUARIOS.keys() if u != yo]
-para_quien = st.sidebar.selectbox("💬 Chatear con:", opciones)
+#opciones = ["Todos"] + [u for u in USUARIOS.keys() if u != yo]
+#para_quien = st.sidebar.selectbox("💬 Chatear con:", opciones)
+grupo = st.sidebar.selectbox("💬 Elige grupo:", list(GRUPOS.keys()))
 
 st.write(f"Hola **{yo}** 👋")
 
@@ -43,11 +47,13 @@ respuesta = supabase.table("mensajes").select("*").order("id", desc=True).limit(
 mensajes = list(reversed(respuesta.data))
 
 for m in mensajes:
-    para = m.get("para") or "Todos"
-    if para_quien == "Todos":
-        if para != "Todos": continue
-    else:
-        if not ((m["nombre"] == yo and para == para_quien) or (m["nombre"] == para_quien and para == yo)): continue
+#    para = m.get("para") or "Todos"
+#   if para_quien == "Todos":
+#        if para != "Todos": continue
+#    else:
+#        if not ((m["nombre"] == yo and para == para_quien) or (m["nombre"] == para_quien and para == yo)): continue
+    if m.get("para") != grupo: continue
+    if yo not in GRUPOS[grupo]: continue
     hora = ""
     if m.get("created_at"):
         dt = datetime.fromisoformat(m["created_at"].replace("Z", "+00:00"))
@@ -64,5 +70,5 @@ with st.form("form_mensaje", clear_on_submit=True):
     nuevo = st.text_input("Escribe tu mensaje...")
     enviar = st.form_submit_button("Enviar 📩")
     if enviar and nuevo.strip() != "":
-        supabase.table("mensajes").insert({"nombre": yo, "para": para_quien, "texto": nuevo}).execute()
-        st.rerun()
+        supabase.table("mensajes").insert({"nombre": yo, "para": grupo, "texto": nuevo}).execute()
+#        st.rerun()
