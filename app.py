@@ -15,6 +15,7 @@ USUARIOS = {
     "User3": "3333",
     "User2": "4444",
     "User1": "5555",
+    "Demo" : "6677"
 }
 
 st.set_page_config(page_title="Chat Grupo", page_icon="💬")
