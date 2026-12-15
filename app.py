@@ -4,14 +4,14 @@ from datetime import datetime
 from zoneinfo import ZoneInfo
 
 GRUPOS = {
-    "Todos": ["Diego", "Ariette"],
+    "Todos": ["Diego", "0"],
 }
 
 supabase = create_client(st.secrets["SUPABASE_URL"], st.secrets["SUPABASE_KEY"])
 
 USUARIOS = {
     "Diego": "1111",
-    "Ariette": "2222",
+    "0": "2222",
     "User3": "3333",
     "User2": "4444",
     "User1": "5555",
