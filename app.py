@@ -18,8 +18,8 @@ USUARIOS = {
     "Demo" : "6677"
 }
 
-st.set_page_config(page_title="Chat Grupo", page_icon="💬")
-st.title("💬 Chat del choro Diego")
+st.set_page_config(page_title="Chat grupal pa los vios", page_icon="💬")
+st.title("💬 Chat del choro Diego y que tanta weá")
 
 if "usuario" not in st.session_state:
     st.subheader("🔒 Ingresa")
@@ -43,7 +43,7 @@ if st.sidebar.button("Cerrar sesión"):
 opciones = ["Todos"] + [u for u in USUARIOS.keys() if u != yo]
 para_quien = st.sidebar.selectbox("💬 Chatear con:", opciones)
 
-st.write(f"-----INICIO CHAT -----")
+st.write(f"-----   INICIO CHAT   -----")
 
 respuesta = supabase.table("mensajes").select("*").order("id", desc=True).limit(50).execute()
 mensajes = list(reversed(respuesta.data))
