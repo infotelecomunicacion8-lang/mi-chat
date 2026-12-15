@@ -1,5 +1,7 @@
 import streamlit as st
 from supabase import create_client
+from datetime import datetime
+from zoneinfo import ZoneInfo
 
 supabase = create_client(st.secrets["SUPABASE_URL"], st.secrets["SUPABASE_KEY"])
 
@@ -46,15 +48,21 @@ for m in mensajes:
         if para != "Todos": continue
     else:
         if not ((m["nombre"] == yo and para == para_quien) or (m["nombre"] == para_quien and para == yo)): continue
-    hora = m.get("created_at", "")[11:16] if m.get("created_at") else ""
+    hora = ""
+    if m.get("created_at"):
+        dt = datetime.fromisoformat(m["created_at"].replace("Z", "+00:00"))
+        hora = dt.astimezone(ZoneInfo("America/Santiago")).strftime("%H:%M")
     st.markdown(f"**{m['nombre']} ({hora}):** {m['texto']}")
 
-if st.button("🔄 Actualizar"):
-    st.rerun()
-
 st.divider()
-nuevo = st.text_input("Escribe tu mensaje...", key="caja")
-if st.button("Enviar 📩"):
-    if nuevo.strip() != "":
+#nuevo = st.text_input("Escribe tu mensaje...", key="caja")
+#if st.button("Enviar 📩"):
+#    if nuevo.strip() != "":
+ #       supabase.table("mensajes").insert({"nombre": yo, "para": para_quien, "texto": nuevo}).execute()
+  #      st.rerun()
+with st.form("form_mensaje", clear_on_submit=True):
+    nuevo = st.text_input("Escribe tu mensaje...")
+    enviar = st.form_submit_button("Enviar 📩")
+    if enviar and nuevo.strip() != "":
         supabase.table("mensajes").insert({"nombre": yo, "para": para_quien, "texto": nuevo}).execute()
         st.rerun()
