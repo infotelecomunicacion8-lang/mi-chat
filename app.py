@@ -8,8 +8,8 @@ supabase = create_client(st.secrets["SUPABASE_URL"], st.secrets["SUPABASE_KEY"])
 USUARIOS = {
     "Diego": "1111",
     "Ariette": "2222",
-    "Jaime": "3333",
-    "Pili": "4444",
+    "User3": "3333",
+    "User2": "4444",
     "User1": "5555",
 }
 
