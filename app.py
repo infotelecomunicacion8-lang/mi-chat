@@ -65,8 +65,11 @@ for m in mensajes:
 
 st.divider()
 
-with st.form("form_mensaje", clear_on_submit=True):
-    nuevo = st.text_input("Escribe tu mensaje...")
-    enviar = st.form_submit_button("Enviar 📩")
-    if enviar and nuevo.strip() != "":
-        supabase.table("mensajes").insert({"nombre": yo, "para": para_quien, "texto": nuevo}).execute()
+if para_quien == "Todos" and yo not in GRUPOS["Todos"]:
+    st.warning("🔒 No eres del grupo Todos. Solo puedes chatear en privado.")
+else:
+    with st.form("form_mensaje", clear_on_submit=True):
+        nuevo = st.text_input("Escribe tu mensaje...")
+        enviar = st.form_submit_button("Enviar 📩")
+        if enviar and nuevo.strip() != "":
+            supabase.table("mensajes").insert({"nombre": yo, "para": para_quien, "texto": nuevo}).execute()
