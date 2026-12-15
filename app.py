@@ -17,7 +17,7 @@ USUARIOS = {
 }
 
 st.set_page_config(page_title="Chat Grupo", page_icon="💬")
-st.title("💬 Chat del choro Diego con Ariette")
+st.title("💬 Chat del choro Diego")
 
 if "usuario" not in st.session_state:
     st.subheader("🔒 Ingresa")
