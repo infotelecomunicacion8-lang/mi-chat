@@ -4,7 +4,7 @@ from datetime import datetime
 from zoneinfo import ZoneInfo
 
 GRUPOS = {
-    "💕 Amor": ["Diego", "Ariette"],
+    "Todos": ["Diego", "Ariette"],
 }
 supabase = create_client(st.secrets["SUPABASE_URL"], st.secrets["SUPABASE_KEY"])
 
