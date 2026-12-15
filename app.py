@@ -35,7 +35,7 @@ if "usuario" not in st.session_state:
 
 yo = st.session_state.usuario
 
-st.sidebar.write(f"Hola, **{yo}** 👋")
+st.sidebar.write(f"Sesion, **{yo}** 👋")
 if st.sidebar.button("Cerrar sesión"):
     del st.session_state.usuario
     st.rerun()
