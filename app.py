@@ -68,9 +68,13 @@ st.divider()
 if para_quien == "Todos" and yo not in GRUPOS["Todos"]:
     st.warning("🔒 No eres del grupo Todos. Solo puedes chatear en privado.")
 else:
-    nuevo = st.text_input("Escribe tu mensaje...", key="caja_mensaje")
+    if "contador" not in st.session_state:
+        st.session_state.contador = 0
+
+    nuevo = st.text_input("Escribe tu mensaje...", key=f"caja_{st.session_state.contador}")
+
     if st.button("Enviar 📩"):
         if nuevo.strip() != "":
             supabase.table("mensajes").insert({"nombre": yo, "para": para_quien, "texto": nuevo}).execute()
-            st.session_state.caja_mensaje = ""
+            st.session_state.contador += 1
             st.rerun()
