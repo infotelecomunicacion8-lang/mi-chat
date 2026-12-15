@@ -30,12 +30,12 @@ if "usuario" not in st.session_state:
             st.session_state.usuario = nombre
             st.rerun()
         else:
-            st.error("❌ Nombre o contraseña incorrectos, o no tienes acceso")
+            st.error("❌ Escribe bien la weá o sal de acá xuxetumare !!!")
     st.stop()
 
 yo = st.session_state.usuario
 
-st.sidebar.write(f"Sesion, **{yo}** 👋")
+st.sidebar.write(f"Sesion **{yo}** 👋")
 if st.sidebar.button("Cerrar sesión"):
     del st.session_state.usuario
     st.rerun()
@@ -43,7 +43,7 @@ if st.sidebar.button("Cerrar sesión"):
 opciones = ["Todos"] + [u for u in USUARIOS.keys() if u != yo]
 para_quien = st.sidebar.selectbox("💬 Chatear con:", opciones)
 
-st.write(f"Hola **{yo}** 👋")
+st.write(f"-----INICIO CHAT -----")
 
 respuesta = supabase.table("mensajes").select("*").order("id", desc=True).limit(50).execute()
 mensajes = list(reversed(respuesta.data))
