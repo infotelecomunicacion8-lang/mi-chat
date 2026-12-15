@@ -6,6 +6,7 @@ from zoneinfo import ZoneInfo
 GRUPOS = {
     "Todos": ["Diego", "Ariette"],
 }
+
 supabase = create_client(st.secrets["SUPABASE_URL"], st.secrets["SUPABASE_KEY"])
 
 USUARIOS = {
@@ -32,13 +33,12 @@ if "usuario" not in st.session_state:
     st.stop()
 
 yo = st.session_state.usuario
+
 st.sidebar.write(f"Hola, **{yo}** 👋")
 if st.sidebar.button("Cerrar sesión"):
     del st.session_state.usuario
     st.rerun()
 
-#opciones = ["Todos"] + [u for u in USUARIOS.keys() if u != yo]
-#para_quien = st.sidebar.selectbox("💬 Chatear con:", opciones)
 grupo = st.sidebar.selectbox("💬 Elige grupo:", list(GRUPOS.keys()))
 
 st.write(f"Hola **{yo}** 👋")
@@ -47,13 +47,10 @@ respuesta = supabase.table("mensajes").select("*").order("id", desc=True).limit(
 mensajes = list(reversed(respuesta.data))
 
 for m in mensajes:
-#    para = m.get("para") or "Todos"
-#   if para_quien == "Todos":
-#        if para != "Todos": continue
-#    else:
-#        if not ((m["nombre"] == yo and para == para_quien) or (m["nombre"] == para_quien and para == yo)): continue
-    if m.get("para") != grupo: continue
-    if yo not in GRUPOS[grupo]: continue
+    if m.get("para") != grupo:
+        continue
+    if yo not in GRUPOS[grupo]:
+        continue
     hora = ""
     if m.get("created_at"):
         dt = datetime.fromisoformat(m["created_at"].replace("Z", "+00:00"))
@@ -61,14 +58,9 @@ for m in mensajes:
     st.markdown(f"**{m['nombre']} ({hora}):** {m['texto']}")
 
 st.divider()
-#nuevo = st.text_input("Escribe tu mensaje...", key="caja")
-#if st.button("Enviar 📩"):
-#    if nuevo.strip() != "":
- #       supabase.table("mensajes").insert({"nombre": yo, "para": para_quien, "texto": nuevo}).execute()
-  #      st.rerun()
+
 with st.form("form_mensaje", clear_on_submit=True):
     nuevo = st.text_input("Escribe tu mensaje...")
     enviar = st.form_submit_button("Enviar 📩")
     if enviar and nuevo.strip() != "":
         supabase.table("mensajes").insert({"nombre": yo, "para": grupo, "texto": nuevo}).execute()
-#        st.rerun()
