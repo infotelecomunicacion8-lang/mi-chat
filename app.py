@@ -84,7 +84,7 @@ if "avisos" not in st.session_state:
 if para_quien in st.session_state.avisos:
     del st.session_state.avisos[para_quien]
 
-@st.fragment(run_every="5s")
+@st.fragment(run_every="3s")
 def mostrar_avisos():
     if st.session_state.avisos:
         with st.container(border=True):
@@ -102,7 +102,7 @@ def mostrar_avisos():
 
 mostrar_avisos()
 
-@st.fragment(run_every="5s")
+@st.fragment(run_every="3s")
 def mostrar_mensajes():
     respuesta = supabase.table("mensajes").select("*").order("id").execute()
     mensajes = respuesta.data
@@ -177,4 +177,3 @@ else:
             supabase.table("mensajes").insert({"nombre": yo, "para": para_quien, "texto": nuevo}).execute()
             st.session_state.contador += 1
             st.rerun()
-
