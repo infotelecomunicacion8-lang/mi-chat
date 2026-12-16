@@ -46,12 +46,16 @@ if "usuario" not in st.session_state:
             st.session_state.usuario = nombre
             try:
                 r = supabase.table("ultimo_visto").select("*").eq("usuario", nombre).execute()
-                if r.data:
+                if r.data and r.data[0]["ultimo_id"] != 0:
                     st.session_state.ultimo_id = r.data[0]["ultimo_id"]
                 else:
-                    st.session_state.ultimo_id = 0
-                    supabase.table("ultimo_visto").insert({"usuario": nombre, "ultimo_id": 0}).execute()
-            except:
+                    # Primera vez: marco todo lo que ya hay como leído
+                    rm = supabase.table("mensajes").select("id").order("id", desc=True).limit(1).execute()
+                    max_id = rm.data[0]["id"] if rm.data else 0
+                    st.session_state.ultimo_id = max_id
+                    supabase.table("ultimo_visto").upsert({"usuario": nombre, "ultimo_id": max_id}).execute()
+            except Exception as e:
+                st.error(f"❌ Error con ultimo_visto: {e}. ¿Creaste la tabla en Supabase?")
                 st.session_state.ultimo_id = 0
             st.rerun()
         else:
@@ -67,8 +71,8 @@ with col2:
     if st.button("Salir"):
         try:
             supabase.table("ultimo_visto").upsert({"usuario": yo, "ultimo_id": st.session_state.get("ultimo_id", 0)}).execute()
-        except:
-            pass
+        except Exception as e:
+            st.error(f"Error al guardar: {e}")
         del st.session_state.usuario
         if "ultimo_id" in st.session_state:
             del st.session_state.ultimo_id
@@ -128,8 +132,8 @@ def mostrar_mensajes():
             st.session_state.ultimo_id = nuevo_max
             try:
                 supabase.table("ultimo_visto").upsert({"usuario": yo, "ultimo_id": nuevo_max}).execute()
-            except:
-                pass
+            except Exception as e:
+                st.error(f"Error al guardar leído: {e}")
 
     if para_quien in st.session_state.avisos:
         del st.session_state.avisos[para_quien]
