@@ -115,11 +115,11 @@ def mostrar_mensajes():
             if m["id"] > st.session_state.ultimo_id and m["nombre"] != yo:
                 para_m = m.get("para") or "Todos"
 
-                if para_quien == "Todos":
-                    es_de_este = (para_m == "Todos")
+                if para_m == "Todos":
+                    es_de_este = (para_quien == "Todos")
                     chat_del_aviso = "Todos"
                 else:
-                    es_de_este = (m["nombre"] == para_quien and para_m == yo)
+                    es_de_este = (para_quien == m["nombre"] and para_m == yo)
                     chat_del_aviso = m["nombre"]
 
                 if not es_de_este and not es_primera_vez:
