@@ -16,15 +16,22 @@ USUARIOS = {
     "User3": "3333",
     "User2": "4444",
     "User1": "5555",
-    "Demo": "6789"
+    "Demo" : "6789"
 }
 
 st.set_page_config(page_title="Chat grupal pa los vios", page_icon="💬")
 
 st.markdown("""
 <style>
-    header {visibility: hidden;}
     footer {visibility: hidden;}
+    [data-testid="stSidebarCollapsedControl"] {display: none;}
+    [data-testid="stAppDeployButton"] {display: none;}
+    button[kind="primary"] {
+        background-color: #00C853 !important;
+        color: white !important;
+        border: none !important;
+        font-weight: bold !important;
+    }
 </style>
 """, unsafe_allow_html=True)
 
@@ -37,20 +44,18 @@ if "usuario" not in st.session_state:
     if st.button("Entrar al chat"):
         if nombre in USUARIOS and USUARIOS[nombre] == clave:
             st.session_state.usuario = nombre
-            # Cargar hasta donde iba, para avisar aunque estuvo cerrado
             try:
                 r = supabase.table("ultimo_visto").select("*").eq("usuario", nombre).execute()
-                if r.data and r.data[0].get("ultimo_id"):
+                if r.data and r.data[0]["ultimo_id"] != 0:
                     st.session_state.ultimo_id = r.data[0]["ultimo_id"]
                 else:
-                    r2 = supabase.table("mensajes").select("id").order("id", desc=True).limit(1).execute()
-                    max_id = r2.data[0]["id"] if r2.data else 0
+                    # Primera vez: marco todo lo que ya hay como leído
+                    rm = supabase.table("mensajes").select("id").order("id", desc=True).limit(1).execute()
+                    max_id = rm.data[0]["id"] if rm.data else 0
                     st.session_state.ultimo_id = max_id
-                    supabase.table("ultimo_visto").upsert(
-                        {"usuario": nombre, "ultimo_id": max_id},
-                        on_conflict="usuario"
-                    ).execute()
-            except:
+                    supabase.table("ultimo_visto").upsert({"usuario": nombre, "ultimo_id": max_id}).execute()
+            except Exception as e:
+                st.error(f"❌ Error con ultimo_visto: {e}. ¿Creaste la tabla en Supabase?")
                 st.session_state.ultimo_id = 0
             st.rerun()
         else:
@@ -59,20 +64,24 @@ if "usuario" not in st.session_state:
 
 yo = st.session_state.usuario
 
-st.sidebar.write(f"Sesion **{yo}** 👋")
-if st.sidebar.button("Cerrar sesión"):
-    try:
-        supabase.table("ultimo_visto").upsert(
-            {"usuario": yo, "ultimo_id": st.session_state.get("ultimo_id", 0)},
-            on_conflict="usuario"
-        ).execute()
-    except:
-        pass
-    del st.session_state.usuario
-    st.rerun()
+col1, col2 = st.columns([3,1])
+with col1:
+    st.write(f"Sesion **{yo}** 👋")
+with col2:
+    if st.button("Salir"):
+        try:
+            supabase.table("ultimo_visto").upsert({"usuario": yo, "ultimo_id": st.session_state.get("ultimo_id", 0)}).execute()
+        except Exception as e:
+            st.error(f"Error al guardar: {e}")
+        del st.session_state.usuario
+        if "ultimo_id" in st.session_state:
+            del st.session_state.ultimo_id
+        if "avisos" in st.session_state:
+            del st.session_state.avisos
+        st.rerun()
 
 opciones = ["Todos"] + [u for u in USUARIOS.keys() if u != yo]
-para_quien = st.sidebar.selectbox("💬 Chatear con:", opciones, key="chat_actual")
+para_quien = st.selectbox("💬 Chatear con:", opciones, key="chat_actual")
 
 st.write(f"-----   INICIO CHAT   -----")
 
@@ -81,72 +90,64 @@ if "ultimo_id" not in st.session_state:
 if "avisos" not in st.session_state:
     st.session_state.avisos = {}
 
-# Si ya entraste al chat del que te hablaron, se borra el aviso solo
-if para_quien in st.session_state.avisos:
-    del st.session_state.avisos[para_quien]
-
-@st.fragment(run_every="5s")
-def mostrar_avisos():
-    # Aviso en su cajita aparte, arriba, para que no se mueva con el chat
-    if st.session_state.avisos:
-        with st.container(border=True):
-            st.markdown("**🔔 Avisos**")
-            for chat_aviso in list(st.session_state.avisos.keys()):
-                if chat_aviso == "Todos":
-                    texto_aviso = "🔔 ¡Te llegó un mensaje nuevo en Todos!"
-                else:
-                    texto_aviso = f"🔔 ¡Te llegó un mensaje nuevo de {chat_aviso}!"
-                if st.button(texto_aviso + "  -  Toca aquí para ir 👉", key=f"aviso_{chat_aviso}", type="primary", use_container_width=True):
-                    st.session_state.chat_actual = chat_aviso
-                    if chat_aviso in st.session_state.avisos:
-                        del st.session_state.avisos[chat_aviso]
-                    st.rerun()
-
-mostrar_avisos()
-
 @st.fragment(run_every="5s")
 def mostrar_mensajes():
     respuesta = supabase.table("mensajes").select("*").order("id", desc=True).limit(50).execute()
     mensajes = list(reversed(respuesta.data))
 
-    # Detectar mensajes nuevos, aunque la sesion estuvo cerrada
+    es_primera_vez = (st.session_state.ultimo_id == 0)
+    for m in mensajes:
+        if not es_primera_vez and m["id"] > st.session_state.ultimo_id and m["nombre"] != yo:
+            para_m = m.get("para") or "Todos"
+            if para_m == "Todos" and yo not in GRUPOS["Todos"]:
+                continue
+            if para_quien == "Todos":
+                es_de_este = (para_m == "Todos")
+            else:
+                es_de_este = (m["nombre"] == para_quien and para_m == yo)
+            if not es_de_este:
+                if para_m == "Todos":
+                    st.session_state.avisos["Todos"] = True
+                else:
+                    st.session_state.avisos[m["nombre"]] = True
+                components.html("""
+                <audio autoplay>
+                    <source src="https://www.soundjay.com/buttons/beep-07a.mp3" type="audio/mpeg">
+                </audio>
+                <div onclick="this.remove()" style="position:fixed;top:60px;right:15px;background:#00C853;color:white;padding:12px 18px;border-radius:12px;font-family:sans-serif;font-size:15px;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,0.3);z-index:999999;">
+                    🔔 ¡Mensaje nuevo! <b>(tocar para cerrar)</b>
+                </div>
+                <script>
+                    setTimeout(() => {
+                        document.querySelectorAll('div').forEach(d => {
+                            if(d.innerText && d.innerText.includes('Mensaje nuevo')) d.remove();
+                        });
+                    }, 8000);
+                </script>
+                """, height=0)
+
     if mensajes:
         nuevo_max = max(m["id"] for m in mensajes)
-        es_primera_vez = (st.session_state.ultimo_id == 0)
-
-        for m in mensajes:
-            if m["id"] > st.session_state.ultimo_id and m["nombre"] != yo:
-                para_m = m.get("para") or "Todos"
-
-                if para_quien == "Todos":
-                    es_de_este = (para_m == "Todos")
-                    chat_del_aviso = "Todos"
-                else:
-                    es_de_este = (m["nombre"] == para_quien and para_m == yo)
-                    chat_del_aviso = m["nombre"]
-
-                # Solo avisa si NO estoy en ese chat ahora, y si es para mi o es de Todos del grupo
-                if not es_de_este and not es_primera_vez:
-                    if para_m == "Todos":
-                        if yo in GRUPOS["Todos"]:
-                            st.session_state.avisos["Todos"] = True
-                    elif para_m == yo:
-                        st.session_state.avisos[chat_del_aviso] = True
-                        components.html("""
-                        <audio autoplay>
-                            <source src="https://www.soundjay.com/buttons/beep-07a.mp3" type="audio/mpeg">
-                        </audio>
-                        """, height=0)
-
         if nuevo_max != st.session_state.ultimo_id:
             st.session_state.ultimo_id = nuevo_max
             try:
-                supabase.table("ultimo_visto").upsert(
-                    {"usuario": yo, "ultimo_id": nuevo_max},
-                    on_conflict="usuario"
-                ).execute()
-            except:
-                pass
+                supabase.table("ultimo_visto").upsert({"usuario": yo, "ultimo_id": nuevo_max}).execute()
+            except Exception as e:
+                st.error(f"Error al guardar leído: {e}")
+
+    if para_quien in st.session_state.avisos:
+        del st.session_state.avisos[para_quien]
+
+    for chat_aviso in list(st.session_state.avisos.keys()):
+        if chat_aviso == "Todos":
+            texto = "🔔 ¡Te llegó un mensaje nuevo en Todos! - 👉"
+        else:
+            texto = f"🔔 ¡Te llegó un mensaje nuevo de {chat_aviso}! - Toca aquí para ir 👉"
+        if st.button(texto, key=f"aviso_{chat_aviso}", type="primary"):
+            st.session_state.chat_actual = chat_aviso
+            if chat_aviso in st.session_state.avisos:
+                del st.session_state.avisos[chat_aviso]
+            st.rerun(scope="fragment")
 
     for m in mensajes:
         para = m.get("para") or "Todos"
@@ -173,9 +174,7 @@ if para_quien == "Todos" and yo not in GRUPOS["Todos"]:
 else:
     if "contador" not in st.session_state:
         st.session_state.contador = 0
-
     nuevo = st.text_input("Escribe tu mensaje...", key=f"caja_{st.session_state.contador}")
-
     if st.button("Enviar 📩"):
         if nuevo.strip() != "":
             supabase.table("mensajes").insert({"nombre": yo, "para": para_quien, "texto": nuevo}).execute()
