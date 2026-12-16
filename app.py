@@ -11,10 +11,10 @@ GRUPOS = {
 # 👇 AQUÍ EDITAS A MANO QUIÉN VE A QUIÉN
 # Si le sacas un nombre a un usuario, ese chat ya no le aparece
 CHATS_PERMITIDOS = {
-    "Diego": ["Todos", "Ariette", "User3", "Jaime", "User1", "Demo","Pili"],
+    "Diego": ["Todos", "Ariette", "User3", "Jaime", "Demo","Pili"],
     "Ariette": ["Todos", "Diego", "User3"],
-    "User3": [ "Diego", "Jaime", "User1", "Demo", "Ariette"],
-    "Jaime": [ "Diego", "User3", "User1", "Demo"],
+    "User3": [ "Diego", "Jaime", "Pili", "Demo", "Ariette"],
+    "Jaime": [ "Diego", "User3", "Demo"],
     "Pili": [ "Diego", "User3", "Demo"],
     "Demo": [ "Diego", "User3", "Jaime" ],
 }
@@ -25,8 +25,8 @@ USUARIOS = {
     "Diego": "1111",
     "Ariette": "2222",
     "User3": "3333",
-    "User2": "4444",
-    "User1": "5555",
+    "Jaime": "4444",
+    "Pili": "5555",
     "Demo": "6789"
 }
 
