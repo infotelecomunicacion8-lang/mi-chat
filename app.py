@@ -94,7 +94,7 @@ def mostrar_avisos():
                     texto_aviso = "🔔 ¡Te llegó un mensaje nuevo en Todos!"
                 else:
                     texto_aviso = f"🔔 ¡Te llegó un mensaje nuevo de {chat_aviso}!"
-                if st.button(texto_aviso + "  -  Toca aquí para ir 👉", key=f"aviso_{chat_aviso}", type="primary", use_container_width=True):
+                if st.button(texto_aviso + " - 👉", key=f"aviso_{chat_aviso}", type="primary", use_container_width=True):
                     st.session_state.chat_actual = chat_aviso
                     if chat_aviso in st.session_state.avisos:
                         del st.session_state.avisos[chat_aviso]
