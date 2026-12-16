@@ -2,6 +2,7 @@ import streamlit as st
 from supabase import create_client
 from datetime import datetime
 from zoneinfo import ZoneInfo
+import streamlit.components.v1 as components
 
 GRUPOS = {
     "Todos": ["Diego", "0"],
@@ -19,6 +20,14 @@ USUARIOS = {
 }
 
 st.set_page_config(page_title="Chat grupal pa los vios", page_icon="💬")
+
+st.markdown("""
+<style>
+    header {visibility: hidden;}
+    footer {visibility: hidden;}
+</style>
+""", unsafe_allow_html=True)
+
 st.title("💬 Chat del choro Diego y que tanta weá")
 
 if "usuario" not in st.session_state:
@@ -45,24 +54,47 @@ para_quien = st.sidebar.selectbox("💬 Chatear con:", opciones)
 
 st.write(f"-----   INICIO CHAT   -----")
 
-respuesta = supabase.table("mensajes").select("*").order("id", desc=True).limit(50).execute()
-mensajes = list(reversed(respuesta.data))
+if "ultimo_id" not in st.session_state:
+    st.session_state.ultimo_id = 0
 
-for m in mensajes:
-    para = m.get("para") or "Todos"
-    if para_quien == "Todos":
-        if para != "Todos":
-            continue
-        if yo not in GRUPOS["Todos"]:
-            continue
-    else:
-        if not ((m["nombre"] == yo and para == para_quien) or (m["nombre"] == para_quien and para == yo)):
-            continue
-    hora = ""
-    if m.get("created_at"):
-        dt = datetime.fromisoformat(m["created_at"].replace("Z", "+00:00"))
-        hora = dt.astimezone(ZoneInfo("America/Santiago")).strftime("%H:%M")
-    st.markdown(f"**{m['nombre']} ({hora}):** {m['texto']}")
+@st.fragment(run_every="5s")
+def mostrar_mensajes():
+    respuesta = supabase.table("mensajes").select("*").order("id", desc=True).limit(50).execute()
+    mensajes = list(reversed(respuesta.data))
+
+    hay_nuevo = False
+    for m in mensajes:
+        if m["id"] > st.session_state.ultimo_id:
+            hay_nuevo = True
+
+    if mensajes:
+        nuevo_max = max(m["id"] for m in mensajes)
+        if hay_nuevo and st.session_state.ultimo_id != 0:
+            components.html("""
+            <audio autoplay>
+                <source src="https://www.soundjay.com/buttons/beep-07a.mp3" type="audio/mpeg">
+            </audio>
+            """, height=0)
+            st.toast("🔔 ¡Te llegó un mensaje nuevo!", icon="💬")
+        st.session_state.ultimo_id = nuevo_max
+
+    for m in mensajes:
+        para = m.get("para") or "Todos"
+        if para_quien == "Todos":
+            if para != "Todos":
+                continue
+            if yo not in GRUPOS["Todos"]:
+                continue
+        else:
+            if not ((m["nombre"] == yo and para == para_quien) or (m["nombre"] == para_quien and para == yo)):
+                continue
+        hora = ""
+        if m.get("created_at"):
+            dt = datetime.fromisoformat(m["created_at"].replace("Z", "+00:00"))
+            hora = dt.astimezone(ZoneInfo("America/Santiago")).strftime("%H:%M")
+        st.markdown(f"**{m['nombre']} ({hora}):** {m['texto']}")
+
+mostrar_mensajes()
 
 st.divider()
 
