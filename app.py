@@ -57,6 +57,10 @@ with col1:
 with col2:
     if st.button("Salir"):
         del st.session_state.usuario
+        if "ultimo_id" in st.session_state:
+            del st.session_state.ultimo_id
+        if "avisos" in st.session_state:
+            del st.session_state.avisos
         st.rerun()
 
 opciones = ["Todos"] + [u for u in USUARIOS.keys() if u != yo]
@@ -74,9 +78,10 @@ def mostrar_mensajes():
     respuesta = supabase.table("mensajes").select("*").order("id", desc=True).limit(50).execute()
     mensajes = list(reversed(respuesta.data))
 
-    # Revisar mensajes nuevos y guardar aviso
+    # Si es la primera vez que entro, no avisar nada viejo
+    es_primera_vez = (st.session_state.ultimo_id == 0)
     for m in mensajes:
-        if m["id"] > st.session_state.ultimo_id and m["nombre"] != yo:
+        if not es_primera_vez and m["id"] > st.session_state.ultimo_id and m["nombre"] != yo:
             para_m = m.get("para") or "Todos"
 
             # Si no eres de Todos, ignora los de Todos
@@ -85,14 +90,10 @@ def mostrar_mensajes():
 
             if para_quien == "Todos":
                 es_de_este = (para_m == "Todos")
-                chat_del_aviso = "Todos"
             else:
                 es_de_este = (m["nombre"] == para_quien and para_m == yo)
-                chat_del_aviso = m["nombre"]
 
-            # Solo avisa si NO estoy en ese chat ahora
             if not es_de_este:
-                # Para privado, el aviso es el que te escribió. Para Todos, es Todos
                 if para_m == "Todos":
                     st.session_state.avisos["Todos"] = True
                 else:
@@ -102,7 +103,7 @@ def mostrar_mensajes():
                 <audio autoplay>
                     <source src="https://www.soundjay.com/buttons/beep-07a.mp3" type="audio/mpeg">
                 </audio>
-                <div onclick="this.remove()" style="position:fixed;top:60px;right:15px;background:#ff4b4b;color:white;padding:12px 18px;border-radius:12px;font-family:sans-serif;font-size:15px;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,0.3);z-index:999999;">
+                <div onclick="this.remove()" style="position:fixed;top:60px;right:15px;background:#00C853;color:white;padding:12px 18px;border-radius:12px;font-family:sans-serif;font-size:15px;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,0.3);z-index:999999;">
                     🔔 ¡Mensaje nuevo! <b>(tocar para cerrar)</b>
                 </div>
                 <script>
@@ -117,7 +118,6 @@ def mostrar_mensajes():
     if mensajes:
         st.session_state.ultimo_id = max(m["id"] for m in mensajes)
 
-    # --- AVISOS ADENTRO DEL FRAGMENT, para que se vean altiro ---
     # Si ya estoy en ese chat, borro su aviso
     if para_quien in st.session_state.avisos:
         del st.session_state.avisos[para_quien]
@@ -127,7 +127,7 @@ def mostrar_mensajes():
             texto = "🔔 ¡Te llegó un mensaje nuevo en Todos! - Toca aquí para ir 👉"
         else:
             texto = f"🔔 ¡Te llegó un mensaje nuevo de {chat_aviso}! - Toca aquí para ir 👉"
-        if st.button(texto, key=f"aviso_{chat_aviso}"):
+        if st.button(texto, key=f"aviso_{chat_aviso}", type="primary"):
             st.session_state.chat_actual = chat_aviso
             if chat_aviso in st.session_state.avisos:
                 del st.session_state.avisos[chat_aviso]
