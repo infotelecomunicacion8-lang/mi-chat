@@ -5,25 +5,25 @@ from zoneinfo import ZoneInfo
 import streamlit.components.v1 as components
 
 GRUPOS = {
-    "Todos": ["Diego", "0", "Ariette"],
+    "Todos": ["Diego", "Ariette"],
 }
 
 # 👇 AQUÍ EDITAS A MANO QUIÉN VE A QUIÉN
 # Si le sacas un nombre a un usuario, ese chat ya no le aparece
 CHATS_PERMITIDOS = {
     "Diego": ["Todos", "0", "User3", "User2", "User1", "Demo"],
-    "0": ["Todos", "Diego", "User3", "User2", "User1", "Demo"],
-    "User3": ["Todos", "Diego", "0", "User2", "User1", "Demo"],
-    "User2": ["Todos", "Diego", "0", "User3", "User1", "Demo"],
-    "User1": ["Todos", "Diego", "0", "User3", "User2", "Demo"],
-    "Demo": ["Todos", "Diego", "0", "User3", "User2", "User1"],
+    "Ariette": ["Todos", "Diego", "User3", "User2", "Demo"],
+    "User3": [ "Diego", "User2", "User1", "Demo", "Ariette"],
+    "Jaime": [ "Diego", "User3", "User1", "Demo"],
+    "Pili": [ "Diego", "User3", "User2", "Demo"],
+    "Demo": [ "Diego", "0", "User3", "User2", "User1"],
 }
 
 supabase = create_client(st.secrets["SUPABASE_URL"], st.secrets["SUPABASE_KEY"])
 
 USUARIOS = {
     "Diego": "1111",
-    "0": "2222",
+    "Ariette": "2222",
     "User3": "3333",
     "User2": "4444",
     "User1": "5555",
