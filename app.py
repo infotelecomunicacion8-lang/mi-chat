@@ -62,14 +62,14 @@ def mostrar_mensajes():
     respuesta = supabase.table("mensajes").select("*").order("id", desc=True).limit(50).execute()
     mensajes = list(reversed(respuesta.data))
 
-    hay_nuevo = False
+    hay_nuevo_de_otro = False
     for m in mensajes:
-        if m["id"] > st.session_state.ultimo_id:
-            hay_nuevo = True
+        if m["id"] > st.session_state.ultimo_id and m["nombre"] != yo:
+            hay_nuevo_de_otro = True
 
     if mensajes:
         nuevo_max = max(m["id"] for m in mensajes)
-        if hay_nuevo and st.session_state.ultimo_id != 0:
+        if hay_nuevo_de_otro and st.session_state.ultimo_id != 0:
             components.html("""
             <audio autoplay>
                 <source src="https://www.soundjay.com/buttons/beep-07a.mp3" type="audio/mpeg">
