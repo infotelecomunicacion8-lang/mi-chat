@@ -44,7 +44,6 @@ if "usuario" not in st.session_state:
 
 yo = st.session_state.usuario
 
-# --- CAMBIO: todo en pantalla principal, nada en la barrita ---
 col1, col2 = st.columns([3,1])
 with col1:
     st.write(f"Sesion **{yo}** 👋")
@@ -84,6 +83,11 @@ def mostrar_mensajes():
     for m in mensajes:
         if m["id"] > st.session_state.ultimo_id and m["nombre"] != yo:
             para_m = m.get("para") or "Todos"
+
+            # --- ARREGLO: si no eres del grupo Todos, ignora mensajes de Todos ---
+            if para_m == "Todos" and yo not in GRUPOS["Todos"]:
+                continue
+
             if para_quien == "Todos":
                 es_de_este = (para_m == "Todos")
                 chat_del_aviso = "Todos"
