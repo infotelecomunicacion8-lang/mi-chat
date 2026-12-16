@@ -23,8 +23,8 @@ st.set_page_config(page_title="Chat grupal pa los vios", page_icon="💬")
 
 st.markdown("""
 <style>
-    header {visibility: hidden;}
     footer {visibility: hidden;}
+    [data-testid="stSidebarCollapsedControl"] {display: none;}
 </style>
 """, unsafe_allow_html=True)
 
@@ -44,13 +44,17 @@ if "usuario" not in st.session_state:
 
 yo = st.session_state.usuario
 
-st.sidebar.write(f"Sesion **{yo}** 👋")
-if st.sidebar.button("Cerrar sesión"):
-    del st.session_state.usuario
-    st.rerun()
+# --- CAMBIO: todo en pantalla principal, nada en la barrita ---
+col1, col2 = st.columns([3,1])
+with col1:
+    st.write(f"Sesion **{yo}** 👋")
+with col2:
+    if st.button("Salir"):
+        del st.session_state.usuario
+        st.rerun()
 
 opciones = ["Todos"] + [u for u in USUARIOS.keys() if u != yo]
-para_quien = st.sidebar.selectbox("💬 Chatear con:", opciones, key="chat_actual")
+para_quien = st.selectbox("💬 Chatear con:", opciones, key="chat_actual")
 
 st.write(f"-----   INICIO CHAT   -----")
 
@@ -59,11 +63,9 @@ if "ultimo_id" not in st.session_state:
 if "aviso_chat" not in st.session_state:
     st.session_state.aviso_chat = None
 
-# 2. Si ya entraste al chat del que te hablaron, se borra el aviso fijo solo
 if st.session_state.aviso_chat == para_quien:
     st.session_state.aviso_chat = None
 
-# Mostrar aviso fijo si hay mensaje en otro chat
 if st.session_state.aviso_chat:
     if st.session_state.aviso_chat == "Todos":
         texto_aviso = "🔔 ¡Te llegó un mensaje nuevo en Todos!"
@@ -91,7 +93,6 @@ def mostrar_mensajes():
 
             if not es_de_este:
                 st.session_state.aviso_chat = chat_del_aviso
-                # 1. Cartelito flotante que se borra al tocarlo + sonido
                 components.html("""
                 <audio autoplay>
                     <source src="https://www.soundjay.com/buttons/beep-07a.mp3" type="audio/mpeg">
