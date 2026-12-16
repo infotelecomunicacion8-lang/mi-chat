@@ -58,8 +58,9 @@ if "usuario" not in st.session_state:
 
 yo = st.session_state.usuario
 
-st.sidebar.write(f"Sesion **{yo}** 👋")
-if st.sidebar.button("Cerrar sesión"):
+col1, col2 = st.columns([3, 1])
+col1.write(f"Sesion **{yo}** 👋")
+if col2.button("Cerrar sesión"):
     try:
         supabase.table("ultimo_visto").upsert(
             {"usuario": yo, "ultimo_id": st.session_state.get("ultimo_id", 0)},
@@ -71,7 +72,7 @@ if st.sidebar.button("Cerrar sesión"):
     st.rerun()
 
 opciones = ["Todos"] + [u for u in USUARIOS.keys() if u != yo]
-para_quien = st.sidebar.selectbox("💬 Chatear con:", opciones, key="chat_actual")
+para_quien = st.selectbox("💬 Chatear con:", opciones, key="chat_actual")
 
 st.write(f"-----   INICIO CHAT   -----")
 
@@ -176,3 +177,4 @@ else:
             supabase.table("mensajes").insert({"nombre": yo, "para": para_quien, "texto": nuevo}).execute()
             st.session_state.contador += 1
             st.rerun()
+
