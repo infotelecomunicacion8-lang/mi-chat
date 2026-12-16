@@ -50,33 +50,66 @@ if st.sidebar.button("Cerrar sesión"):
     st.rerun()
 
 opciones = ["Todos"] + [u for u in USUARIOS.keys() if u != yo]
-para_quien = st.sidebar.selectbox("💬 Chatear con:", opciones)
+para_quien = st.sidebar.selectbox("💬 Chatear con:", opciones, key="chat_actual")
 
 st.write(f"-----   INICIO CHAT   -----")
 
 if "ultimo_id" not in st.session_state:
     st.session_state.ultimo_id = 0
+if "aviso_chat" not in st.session_state:
+    st.session_state.aviso_chat = None
+
+# 2. Si ya entraste al chat del que te hablaron, se borra el aviso fijo solo
+if st.session_state.aviso_chat == para_quien:
+    st.session_state.aviso_chat = None
+
+# Mostrar aviso fijo si hay mensaje en otro chat
+if st.session_state.aviso_chat:
+    if st.session_state.aviso_chat == "Todos":
+        texto_aviso = "🔔 ¡Te llegó un mensaje nuevo en Todos!"
+    else:
+        texto_aviso = f"🔔 ¡Te llegó un mensaje nuevo de {st.session_state.aviso_chat}!"
+    if st.button(texto_aviso + "  -  Toca aquí para ir 👉"):
+        st.session_state.chat_actual = st.session_state.aviso_chat
+        st.session_state.aviso_chat = None
+        st.rerun()
 
 @st.fragment(run_every="5s")
 def mostrar_mensajes():
     respuesta = supabase.table("mensajes").select("*").order("id", desc=True).limit(50).execute()
     mensajes = list(reversed(respuesta.data))
 
-    hay_nuevo_de_otro = False
     for m in mensajes:
         if m["id"] > st.session_state.ultimo_id and m["nombre"] != yo:
-            hay_nuevo_de_otro = True
+            para_m = m.get("para") or "Todos"
+            if para_quien == "Todos":
+                es_de_este = (para_m == "Todos")
+                chat_del_aviso = "Todos"
+            else:
+                es_de_este = (m["nombre"] == para_quien and para_m == yo)
+                chat_del_aviso = m["nombre"]
+
+            if not es_de_este:
+                st.session_state.aviso_chat = chat_del_aviso
+                # 1. Cartelito flotante que se borra al tocarlo + sonido
+                components.html("""
+                <audio autoplay>
+                    <source src="https://www.soundjay.com/buttons/beep-07a.mp3" type="audio/mpeg">
+                </audio>
+                <div onclick="this.remove()" style="position:fixed;top:60px;right:15px;background:#ff4b4b;color:white;padding:12px 18px;border-radius:12px;font-family:sans-serif;font-size:15px;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,0.3);z-index:999999;">
+                    🔔 ¡Mensaje nuevo! <b>(tocar para cerrar)</b>
+                </div>
+                <script>
+                    setTimeout(() => {
+                        document.querySelectorAll('div').forEach(d => {
+                            if(d.innerText && d.innerText.includes('Mensaje nuevo')) d.remove();
+                        });
+                    }, 8000);
+                </script>
+                """, height=0)
 
     if mensajes:
-        nuevo_max = max(m["id"] for m in mensajes)
-        if hay_nuevo_de_otro and st.session_state.ultimo_id != 0:
-            components.html("""
-            <audio autoplay>
-                <source src="https://www.soundjay.com/buttons/beep-07a.mp3" type="audio/mpeg">
-            </audio>
-            """, height=0)
-            st.toast("🔔 ¡Te llegó un mensaje nuevo!", icon="💬")
-        st.session_state.ultimo_id = nuevo_max
+        st.session_state.ultimo_id = max(m["id"] for m in mensajes)
 
     for m in mensajes:
         para = m.get("para") or "Todos"
