@@ -11,12 +11,12 @@ GRUPOS = {
 # 👇 AQUÍ EDITAS A MANO QUIÉN VE A QUIÉN
 # Si le sacas un nombre a un usuario, ese chat ya no le aparece
 CHATS_PERMITIDOS = {
-    "Diego": ["Todos", "0", "User3", "User2", "User1", "Demo"],
-    "Ariette": ["Todos", "Diego", "User3", "User2", "Demo"],
-    "User3": [ "Diego", "User2", "User1", "Demo", "Ariette"],
+    "Diego": ["Todos", "Ariette", "User3", "Jaime", "User1", "Demo"],
+    "Ariette": ["Todos", "Diego", "User3"],
+    "User3": [ "Diego", "Jaime", "User1", "Demo", "Ariette"],
     "Jaime": [ "Diego", "User3", "User1", "Demo"],
-    "Pili": [ "Diego", "User3", "User2", "Demo"],
-    "Demo": [ "Diego", "0", "User3", "User2", "User1"],
+    "Pili": [ "Diego", "User3", "Demo"],
+    "Demo": [ "Diego", "User3", "Jaime" ],
 }
 
 supabase = create_client(st.secrets["SUPABASE_URL"], st.secrets["SUPABASE_KEY"])
