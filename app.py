@@ -5,7 +5,7 @@ from zoneinfo import ZoneInfo
 import streamlit.components.v1 as components
 
 GRUPOS = {
-    "Todos": ["Diego", "0"],
+    "Todos": ["Diego", "0", "Ariette"],
 }
 
 supabase = create_client(st.secrets["SUPABASE_URL"], st.secrets["SUPABASE_KEY"])
@@ -37,7 +37,6 @@ if "usuario" not in st.session_state:
     if st.button("Entrar al chat"):
         if nombre in USUARIOS and USUARIOS[nombre] == clave:
             st.session_state.usuario = nombre
-            # Cargar hasta donde iba, para avisar aunque estuvo cerrado
             try:
                 r = supabase.table("ultimo_visto").select("*").eq("usuario", nombre).execute()
                 if r.data and r.data[0].get("ultimo_id"):
@@ -81,13 +80,11 @@ if "ultimo_id" not in st.session_state:
 if "avisos" not in st.session_state:
     st.session_state.avisos = {}
 
-# Si ya entraste al chat del que te hablaron, se borra el aviso solo
 if para_quien in st.session_state.avisos:
     del st.session_state.avisos[para_quien]
 
 @st.fragment(run_every="5s")
 def mostrar_avisos():
-    # Aviso en su cajita aparte, arriba, para que no se mueva con el chat
     if st.session_state.avisos:
         with st.container(border=True):
             st.markdown("**🔔 Avisos**")
@@ -106,10 +103,9 @@ mostrar_avisos()
 
 @st.fragment(run_every="5s")
 def mostrar_mensajes():
-    respuesta = supabase.table("mensajes").select("*").order("id", desc=True).limit(50).execute()
-    mensajes = list(reversed(respuesta.data))
+    respuesta = supabase.table("mensajes").select("*").order("id").execute()
+    mensajes = respuesta.data
 
-    # Detectar mensajes nuevos, aunque la sesion estuvo cerrada
     if mensajes:
         nuevo_max = max(m["id"] for m in mensajes)
         es_primera_vez = (st.session_state.ultimo_id == 0)
@@ -125,7 +121,6 @@ def mostrar_mensajes():
                     es_de_este = (m["nombre"] == para_quien and para_m == yo)
                     chat_del_aviso = m["nombre"]
 
-                # Solo avisa si NO estoy en ese chat ahora, y si es para mi o es de Todos del grupo
                 if not es_de_este and not es_primera_vez:
                     if para_m == "Todos":
                         if yo in GRUPOS["Todos"]:
