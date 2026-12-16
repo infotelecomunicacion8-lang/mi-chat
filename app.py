@@ -25,6 +25,7 @@ st.markdown("""
 <style>
     footer {visibility: hidden;}
     [data-testid="stSidebarCollapsedControl"] {display: none;}
+    [data-testid="stAppDeployButton"] {display: none;}
 </style>
 """, unsafe_allow_html=True)
 
@@ -59,32 +60,20 @@ st.write(f"-----   INICIO CHAT   -----")
 
 if "ultimo_id" not in st.session_state:
     st.session_state.ultimo_id = 0
-if "aviso_chat" not in st.session_state:
-    st.session_state.aviso_chat = None
-
-if st.session_state.aviso_chat == para_quien:
-    st.session_state.aviso_chat = None
-
-if st.session_state.aviso_chat:
-    if st.session_state.aviso_chat == "Todos":
-        texto_aviso = "🔔 ¡Te llegó un mensaje nuevo en Todos!"
-    else:
-        texto_aviso = f"🔔 ¡Te llegó un mensaje nuevo de {st.session_state.aviso_chat}!"
-    if st.button(texto_aviso + "  -  Toca aquí para ir 👉"):
-        st.session_state.chat_actual = st.session_state.aviso_chat
-        st.session_state.aviso_chat = None
-        st.rerun()
+if "avisos" not in st.session_state:
+    st.session_state.avisos = {}
 
 @st.fragment(run_every="5s")
 def mostrar_mensajes():
     respuesta = supabase.table("mensajes").select("*").order("id", desc=True).limit(50).execute()
     mensajes = list(reversed(respuesta.data))
 
+    # Revisar mensajes nuevos y guardar aviso
     for m in mensajes:
         if m["id"] > st.session_state.ultimo_id and m["nombre"] != yo:
             para_m = m.get("para") or "Todos"
 
-            # --- ARREGLO: si no eres del grupo Todos, ignora mensajes de Todos ---
+            # Si no eres de Todos, ignora los de Todos
             if para_m == "Todos" and yo not in GRUPOS["Todos"]:
                 continue
 
@@ -95,8 +84,14 @@ def mostrar_mensajes():
                 es_de_este = (m["nombre"] == para_quien and para_m == yo)
                 chat_del_aviso = m["nombre"]
 
+            # Solo avisa si NO estoy en ese chat ahora
             if not es_de_este:
-                st.session_state.aviso_chat = chat_del_aviso
+                # Para privado, el aviso es el que te escribió. Para Todos, es Todos
+                if para_m == "Todos":
+                    st.session_state.avisos["Todos"] = True
+                else:
+                    st.session_state.avisos[m["nombre"]] = True
+
                 components.html("""
                 <audio autoplay>
                     <source src="https://www.soundjay.com/buttons/beep-07a.mp3" type="audio/mpeg">
@@ -115,6 +110,22 @@ def mostrar_mensajes():
 
     if mensajes:
         st.session_state.ultimo_id = max(m["id"] for m in mensajes)
+
+    # --- AVISOS ADENTRO DEL FRAGMENT, para que se vean altiro ---
+    # Si ya estoy en ese chat, borro su aviso
+    if para_quien in st.session_state.avisos:
+        del st.session_state.avisos[para_quien]
+
+    for chat_aviso in list(st.session_state.avisos.keys()):
+        if chat_aviso == "Todos":
+            texto = "🔔 ¡Te llegó un mensaje nuevo en Todos! - Toca aquí para ir 👉"
+        else:
+            texto = f"🔔 ¡Te llegó un mensaje nuevo de {chat_aviso}! - Toca aquí para ir 👉"
+        if st.button(texto, key=f"aviso_{chat_aviso}"):
+            st.session_state.chat_actual = chat_aviso
+            if chat_aviso in st.session_state.avisos:
+                del st.session_state.avisos[chat_aviso]
+            st.rerun(scope="fragment")
 
     for m in mensajes:
         para = m.get("para") or "Todos"
