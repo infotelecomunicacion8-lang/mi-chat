@@ -8,6 +8,17 @@ GRUPOS = {
     "Todos": ["Diego", "0", "Ariette"],
 }
 
+# 👇 AQUÍ EDITAS A MANO QUIÉN VE A QUIÉN
+# Si le sacas un nombre a un usuario, ese chat ya no le aparece
+CHATS_PERMITIDOS = {
+    "Diego": ["Todos", "0", "User3", "User2", "User1", "Demo"],
+    "0": ["Todos", "Diego", "User3", "User2", "User1", "Demo"],
+    "User3": ["Todos", "Diego", "0", "User2", "User1", "Demo"],
+    "User2": ["Todos", "Diego", "0", "User3", "User1", "Demo"],
+    "User1": ["Todos", "Diego", "0", "User3", "User2", "Demo"],
+    "Demo": ["Todos", "Diego", "0", "User3", "User2", "User1"],
+}
+
 supabase = create_client(st.secrets["SUPABASE_URL"], st.secrets["SUPABASE_KEY"])
 
 USUARIOS = {
@@ -71,7 +82,12 @@ if col2.button("Cerrar sesión"):
     del st.session_state.usuario
     st.rerun()
 
-opciones = ["Todos"] + [u for u in USUARIOS.keys() if u != yo]
+opciones = [c for c in CHATS_PERMITIDOS.get(yo, []) if c != yo]
+if not opciones:
+    opciones = ["Todos"]
+if "chat_actual" in st.session_state and st.session_state.chat_actual not in opciones:
+    st.session_state.chat_actual = opciones[0]
+
 para_quien = st.selectbox("💬 Chatear con:", opciones, key="chat_actual")
 
 st.write(f"-----   INICIO CHAT   -----")
