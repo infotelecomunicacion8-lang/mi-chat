@@ -124,7 +124,7 @@ def mostrar_mensajes():
 
     for chat_aviso in list(st.session_state.avisos.keys()):
         if chat_aviso == "Todos":
-            texto = "🔔 ¡Te llegó un mensaje nuevo en Todos! - Toca aquí para ir 👉"
+            texto = "🔔 ¡Te llegó un mensaje nuevo en Todos! - 👉"
         else:
             texto = f"🔔 ¡Te llegó un mensaje nuevo de {chat_aviso}! - Toca aquí para ir 👉"
         if st.button(texto, key=f"aviso_{chat_aviso}", type="primary"):
