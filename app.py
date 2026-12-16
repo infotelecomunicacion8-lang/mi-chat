@@ -26,6 +26,12 @@ st.markdown("""
     footer {visibility: hidden;}
     [data-testid="stSidebarCollapsedControl"] {display: none;}
     [data-testid="stAppDeployButton"] {display: none;}
+    button[kind="primary"] {
+        background-color: #00C853 !important;
+        color: white !important;
+        border: none !important;
+        font-weight: bold !important;
+    }
 </style>
 """, unsafe_allow_html=True)
 
