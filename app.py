@@ -13,9 +13,9 @@ GRUPOS = {
 CHATS_PERMITIDOS = {
     "Diego": ["Todos", "Ariette", "User3", "Jaime", "Demo","Pili"],
     "Ariette": ["Todos", "Diego", "User3"],
-    "User3": [ "Diego", "Jaime", "Pili", "Demo", "Ariette"],
+    "Pili": [ "Diego", "Jaime", "Pili", "Demo", "Ariette"],
     "Jaime": [ "Diego", "User3", "Demo"],
-    "Pili": [ "Diego", "User3", "Demo"],
+    "User": [ "Diego", "User3", "Demo"],
     "Demo": [ "Diego", "User3", "Jaime" ],
 }
 
@@ -24,9 +24,9 @@ supabase = create_client(st.secrets["SUPABASE_URL"], st.secrets["SUPABASE_KEY"])
 USUARIOS = {
     "Diego": "1111",
     "Ariette": "3453",
-    "User3": "3333",
+    "Pili": "3333",
     "Jaime": "4444",
-    "Pili": "5555",
+    "User": "5555",
     "Demo": "6789"
 }
 
