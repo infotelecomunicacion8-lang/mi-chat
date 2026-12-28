@@ -36,20 +36,30 @@ st.markdown("""
 <style>
     header {visibility: hidden;}
     footer {visibility: hidden;}
+    .st-key-header_fijo {
+        position: sticky;
+        top: 0;
+        z-index: 999;
+        background-color: #0e1117;
+        padding-top: 0.5rem;
+        padding-bottom: 0.5rem;
+    }
 </style>
 """, unsafe_allow_html=True)
 
-# 👇 NUEVO: función que baja la pantalla hasta el final
+# 👇 Función que baja la pantalla hasta el final al instante
 def bajar_al_final():
     components.html("""
     <script>
-        setTimeout(function() {
+        function bajar() {
             var main = window.parent.document.querySelector('section.main');
             if (main) {
-                main.scrollTo({top: main.scrollHeight, behavior: 'smooth'});
+                main.scrollTo({top: main.scrollHeight, behavior: 'auto'});
             }
-            window.parent.scrollTo({top: window.parent.document.body.scrollHeight, behavior: 'smooth'});
-        }, 100);
+        }
+        bajar();
+        setTimeout(bajar, 300);
+        setTimeout(bajar, 800);
     </script>
     """, height=0)
 
@@ -84,26 +94,28 @@ if "usuario" not in st.session_state:
 
 yo = st.session_state.usuario
 
-col1, col2 = st.columns([3, 1])
-col1.write(f"Sesion **{yo}** 👋")
-if col2.button("Cerrar sesión"):
-    try:
-        supabase.table("ultimo_visto").upsert(
-            {"usuario": yo, "ultimo_id": st.session_state.get("ultimo_id", 0)},
-            on_conflict="usuario"
-        ).execute()
-    except:
-        pass
-    del st.session_state.usuario
-    st.rerun()
+# 👇 Esta parte queda fija arriba al bajar
+with st.container(key="header_fijo"):
+    col1, col2 = st.columns([3, 1])
+    col1.write(f"Sesion **{yo}** 👋")
+    if col2.button("Cerrar sesión"):
+        try:
+            supabase.table("ultimo_visto").upsert(
+                {"usuario": yo, "ultimo_id": st.session_state.get("ultimo_id", 0)},
+                on_conflict="usuario"
+            ).execute()
+        except:
+            pass
+        del st.session_state.usuario
+        st.rerun()
 
-opciones = [c for c in CHATS_PERMITIDOS.get(yo, []) if c != yo]
-if not opciones:
-    opciones = ["Todos"]
-if "chat_actual" in st.session_state and st.session_state.chat_actual not in opciones:
-    st.session_state.chat_actual = opciones[0]
+    opciones = [c for c in CHATS_PERMITIDOS.get(yo, []) if c != yo]
+    if not opciones:
+        opciones = ["Todos"]
+    if "chat_actual" in st.session_state and st.session_state.chat_actual not in opciones:
+        st.session_state.chat_actual = opciones[0]
 
-para_quien = st.selectbox("💬 Chatear con:", opciones, key="chat_actual")
+    para_quien = st.selectbox("💬 Chatear con:", opciones, key="chat_actual")
 
 st.write(f"-----   INICIO CHAT   -----")
 
@@ -175,7 +187,7 @@ def mostrar_mensajes():
             except:
                 pass
 
-    # 👇 NUEVO: contamos los mensajes de este chat
+    # 👇 Contamos los mensajes de este chat
     cantidad_visible = 0
 
     for m in mensajes:
@@ -195,7 +207,7 @@ def mostrar_mensajes():
         st.markdown(f"**{m['nombre']} ({hora}):** {m['texto']}")
         cantidad_visible += 1
 
-    # 👇 NUEVO: si cambió la cantidad, bajamos al final
+    # 👇 Si cambió la cantidad, bajamos al final
     clave_cantidad = f"cantidad_{para_quien}"
     if st.session_state.get(clave_cantidad) != cantidad_visible:
         st.session_state[clave_cantidad] = cantidad_visible
