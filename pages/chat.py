@@ -83,6 +83,8 @@ if col2.button("Cerrar sesión"):
     del st.session_state.usuario
     st.rerun()
 
+st.page_link("app.py", label="⬅️ Volver a Inicio")
+
 opciones = [c for c in CHATS_PERMITIDOS.get(yo, []) if c != yo]
 if not opciones:
     opciones = ["Todos"]
