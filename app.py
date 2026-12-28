@@ -1,7 +1,7 @@
 import streamlit as st
 
-st.title("Practicar Inglés 🇺🇸")
-st.write("Aquí vamos a practicar inglés")
+st.title("Practica de pagina web 🇺🇸")
+st.write("Aqui se viene a webear")
 
 
 
