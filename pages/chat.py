@@ -63,7 +63,7 @@ st.markdown("""
         max-width: 300px !important;
     }
     [data-testid="stVerticalBlock"] {
-        gap: 0.3rem;
+        gap: 0.6rem;
     }
     hr {
         margin-top: 0.3rem;
