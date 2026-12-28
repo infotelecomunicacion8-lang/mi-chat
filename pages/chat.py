@@ -193,3 +193,5 @@ else:
             supabase.table("mensajes").insert({"nombre": yo, "para": para_quien, "texto": nuevo}).execute()
             st.session_state.contador += 1
             st.rerun()
+
+st.page_link("app.py", label="⬅️ Volver a Inicio")
