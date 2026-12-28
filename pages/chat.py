@@ -39,6 +39,20 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
+# 👇 NUEVO: función que baja la pantalla hasta el final
+def bajar_al_final():
+    components.html("""
+    <script>
+        setTimeout(function() {
+            var main = window.parent.document.querySelector('section.main');
+            if (main) {
+                main.scrollTo({top: main.scrollHeight, behavior: 'smooth'});
+            }
+            window.parent.scrollTo({top: window.parent.document.body.scrollHeight, behavior: 'smooth'});
+        }, 100);
+    </script>
+    """, height=0)
+
 st.title("💬 Chat del choro Diego y que tanta weá")
 st.page_link("app.py", label="⬅️ Volver a Inicio")
 
@@ -82,8 +96,6 @@ if col2.button("Cerrar sesión"):
         pass
     del st.session_state.usuario
     st.rerun()
-
-st.page_link("app.py", label="⬅️ Volver a Inicio")
 
 opciones = [c for c in CHATS_PERMITIDOS.get(yo, []) if c != yo]
 if not opciones:
@@ -163,6 +175,9 @@ def mostrar_mensajes():
             except:
                 pass
 
+    # 👇 NUEVO: contamos los mensajes de este chat
+    cantidad_visible = 0
+
     for m in mensajes:
         para = m.get("para") or "Todos"
         if para_quien == "Todos":
@@ -178,6 +193,13 @@ def mostrar_mensajes():
             dt = datetime.fromisoformat(m["created_at"].replace("Z", "+00:00"))
             hora = dt.astimezone(ZoneInfo("America/Santiago")).strftime("%H:%M")
         st.markdown(f"**{m['nombre']} ({hora}):** {m['texto']}")
+        cantidad_visible += 1
+
+    # 👇 NUEVO: si cambió la cantidad, bajamos al final
+    clave_cantidad = f"cantidad_{para_quien}"
+    if st.session_state.get(clave_cantidad) != cantidad_visible:
+        st.session_state[clave_cantidad] = cantidad_visible
+        bajar_al_final()
 
 mostrar_mensajes()
 
