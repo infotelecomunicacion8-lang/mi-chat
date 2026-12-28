@@ -74,10 +74,9 @@ def bajar_al_final():
     </script>
     """, height=0)
 
-st.title("💬 Chat del choro Diego y que tanta weá")
-st.page_link("app.py", label="⬅️ Volver a Inicio")
-
 if "usuario" not in st.session_state:
+    st.title("💬 Chat del choro Diego y que tanta weá")
+    st.page_link("app.py", label="⬅️ Volver a Inicio")
     st.subheader("🔒 Ingresa")
     nombre = st.text_input("Tu nombre")
     clave = st.text_input("Tu contraseña", type="password")
