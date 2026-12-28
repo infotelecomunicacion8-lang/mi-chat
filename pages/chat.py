@@ -46,12 +46,25 @@ st.markdown("""
         background-color: #0e1117;
         padding-top: 0.5rem;
         padding-bottom: 0.5rem;
+        box-sizing: border-box;
+        max-width: calc(100vw - 2rem);
     }
     @media (min-width: 768px) {
         .st-key-header_fijo {
             left: 22rem;
             right: 3rem;
+            max-width: none;
         }
+    }
+    .st-key-header_fijo * {
+        box-sizing: border-box;
+    }
+    .st-key-header_fijo button {
+        white-space: normal;
+        height: auto;
+        min-height: 2.5rem;
+        word-break: break-word;
+        max-width: 100%;
     }
     .block-container {
         padding-top: 7rem;
@@ -157,10 +170,10 @@ def mostrar_avisos():
             st.markdown("**🔔 Avisos**")
             for chat_aviso in list(st.session_state.avisos.keys()):
                 if chat_aviso == "Todos":
-                    texto_aviso = "🔔 ¡Te llegó un mensaje nuevo en Todos!"
+                    texto_aviso = "🔔 Mensaje nuevo en Todos 👉"
                 else:
-                    texto_aviso = f"🔔 ¡Te llegó un mensaje nuevo de {chat_aviso}!"
-                if st.button(texto_aviso + " - 👉", key=f"aviso_{chat_aviso}", type="primary", use_container_width=True):
+                    texto_aviso = f"🔔 Mensaje nuevo de {chat_aviso} 👉"
+                if st.button(texto_aviso, key=f"aviso_{chat_aviso}", type="primary", use_container_width=True):
                     st.session_state.chat_actual = chat_aviso
                     if chat_aviso in st.session_state.avisos:
                         del st.session_state.avisos[chat_aviso]
@@ -181,7 +194,7 @@ with st.container(key="header_fijo"):
         del st.session_state.usuario
         st.rerun()
 
-    # 👇 Alerta aquí: bajo Cerrar sesión y arriba de la lista
+    # 👇 Alerta aquí: bajo Cerrar sesión y arriba de Chatear con
     mostrar_avisos()
 
     opciones = [c for c in CHATS_PERMITIDOS.get(yo, []) if c != yo]
