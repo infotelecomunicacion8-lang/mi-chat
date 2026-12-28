@@ -77,6 +77,7 @@ def bajar_al_final():
         bajar();
         setTimeout(bajar, 300);
         setTimeout(bajar, 800);
+        setTimeout(bajar, 1500);
     </script>
     """, height=0)
 
@@ -222,7 +223,6 @@ def mostrar_mensajes():
         st.markdown(f"**{m['nombre']} ({hora}):** {m['texto']}")
         cantidad_visible += 1
 
-    # 👇 Baja si hay mensajes nuevos O si cambió de chat
     clave_cantidad = f"cantidad_{para_quien}"
     cambio_de_chat = st.session_state.get("chat_anterior") != para_quien
     if cambio_de_chat:
@@ -251,3 +251,6 @@ else:
             st.rerun()
 
 st.page_link("app.py", label="⬅️ Volver a Inicio")
+
+# 👇 NUEVO: baja siempre al entrar a esta página o al seleccionar un chat
+bajar_al_final()
