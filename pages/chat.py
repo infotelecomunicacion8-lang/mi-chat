@@ -40,13 +40,13 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 st.title("💬 Chat del choro Diego y que tanta weá")
+st.page_link("app.py", label="⬅️ Volver a Inicio")
 
 if "usuario" not in st.session_state:
     st.subheader("🔒 Ingresa")
     nombre = st.text_input("Tu nombre")
     clave = st.text_input("Tu contraseña", type="password")
     if st.button("Entrar al chat"):
-        st.page_link("app.py", label="⬅️ Volver a Inicio")
         if nombre in USUARIOS and USUARIOS[nombre] == clave:
             st.session_state.usuario = nombre
             try:
