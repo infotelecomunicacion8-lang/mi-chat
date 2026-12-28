@@ -20,16 +20,6 @@ CHATS_PERMITIDOS = {
     "Demo": [ "Diego", "User3", "Jaime" ],
 }
 
-# 👇 AQUÍ EDITAS EL COLOR DE CADA PERSONA
-COLORES = {
-    "Diego": "#4da6ff",    # azul
-    "Ariette": "#ff6b9d",  # rosado
-    "Pili": "#ffd93d",     # amarillo
-    "Jaime": "#6bff8f",    # verde
-    "User": "#c77dff",     # morado
-    "Demo": "#ff9f43",     # naranjo
-}
-
 supabase = create_client(st.secrets["SUPABASE_URL"], st.secrets["SUPABASE_KEY"])
 
 USUARIOS = {
@@ -263,10 +253,11 @@ def mostrar_mensajes():
         if m.get("created_at"):
             dt = datetime.fromisoformat(m["created_at"].replace("Z", "+00:00"))
             hora = dt.astimezone(ZoneInfo("America/Santiago")).strftime("%H:%M")
-        color = COLORES.get(m["nombre"], "#ffffff")
+        # 👇 Yo blanco, el otro verde clarito
+        color = "#ffffff" if m["nombre"] == yo else "#7dff9a"
         texto_seguro = html.escape(m["texto"])
         st.markdown(
-            f'<span style="color:{color}"><b>{m["nombre"]} ({hora}):</b></span> {texto_seguro}',
+            f'<span style="color:{color}"><b>{m["nombre"]} ({hora}):</b> {texto_seguro}</span>',
             unsafe_allow_html=True
         )
         cantidad_visible += 1
