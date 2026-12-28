@@ -73,6 +73,9 @@ st.markdown("""
     .st-key-header_fijo [data-testid="stSelectbox"] {
         max-width: 300px;
     }
+    .st-key-avisos_caja {
+        max-width: 300px;
+    }
     div[data-baseweb="popover"] {
         max-width: 300px !important;
     }
@@ -166,7 +169,7 @@ if "avisos" not in st.session_state:
 @st.fragment(run_every="3s")
 def mostrar_avisos():
     if st.session_state.avisos:
-        with st.container(border=True):
+        with st.container(border=True, key="avisos_caja"):
             st.markdown("**🔔 Avisos**")
             for chat_aviso in list(st.session_state.avisos.keys()):
                 if chat_aviso == "Todos":
