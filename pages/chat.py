@@ -146,7 +146,7 @@ yo = st.session_state.usuario
 
 # 👇 Esta parte queda fija arriba
 with st.container(key="header_fijo"):
-    col1, col2 = st.columns([3, 1])
+    col1, col2 = st.columns([1, 3])
     col1.write(f"Sesion **{yo}** 👋")
     if col2.button("Cerrar sesión"):
         try:
