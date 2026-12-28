@@ -168,6 +168,7 @@ with st.container(key="header_fijo"):
     para_quien = st.selectbox("💬 Chatear con:", opciones, key="chat_actual")
 
 st.write(f"-----   INICIO CHAT   -----")
+st.markdown('<div style="height: 1rem"></div>', unsafe_allow_html=True)
 
 if "ultimo_id" not in st.session_state:
     st.session_state.ultimo_id = 0
