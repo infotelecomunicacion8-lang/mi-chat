@@ -12,7 +12,7 @@ GRUPOS = {
 # 👇 AQUÍ EDITAS A MANO QUIÉN VE A QUIÉN
 # Si le sacas un nombre a un usuario, ese chat ya no le aparece
 CHATS_PERMITIDOS = {
-    "Diego": ["Todos", "Ariette", "User3", "Jaime", "Demo","Pili"],
+    "Diego": ["Todos", "Ariette", "User", "Jaime", "Demo","Pili"],
     "Ariette": ["Todos", "Diego", "User"],
     "Pili": [ "Diego", "Jaime", "Pili", "Demo", "Ariette"],
     "Jaime": [ "Diego", "User", "Demo"],
