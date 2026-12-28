@@ -144,7 +144,29 @@ if "usuario" not in st.session_state:
 
 yo = st.session_state.usuario
 
-# 👇 Esta parte queda fija arriba
+if "ultimo_id" not in st.session_state:
+    st.session_state.ultimo_id = 0
+if "avisos" not in st.session_state:
+    st.session_state.avisos = {}
+
+# 👇 Avisos: si no hay, no dibuja nada y no ocupa espacio
+@st.fragment(run_every="3s")
+def mostrar_avisos():
+    if st.session_state.avisos:
+        with st.container(border=True):
+            st.markdown("**🔔 Avisos**")
+            for chat_aviso in list(st.session_state.avisos.keys()):
+                if chat_aviso == "Todos":
+                    texto_aviso = "🔔 ¡Te llegó un mensaje nuevo en Todos!"
+                else:
+                    texto_aviso = f"🔔 ¡Te llegó un mensaje nuevo de {chat_aviso}!"
+                if st.button(texto_aviso + " - 👉", key=f"aviso_{chat_aviso}", type="primary", use_container_width=True):
+                    st.session_state.chat_actual = chat_aviso
+                    if chat_aviso in st.session_state.avisos:
+                        del st.session_state.avisos[chat_aviso]
+                    st.rerun()
+
+# 👇 Esta parte queda fija arriba, con los avisos adentro
 with st.container(key="header_fijo"):
     col1, col2 = st.columns([3, 1])
     col1.write(f"Sesion **{yo}** 👋")
@@ -167,33 +189,13 @@ with st.container(key="header_fijo"):
 
     para_quien = st.selectbox("💬 Chatear con:", opciones, key="chat_actual")
 
-st.write(f"-----   INICIO CHAT   -----")
+    # 👇 Aquí, fijo debajo de la pestaña
+    mostrar_avisos()
 
-if "ultimo_id" not in st.session_state:
-    st.session_state.ultimo_id = 0
-if "avisos" not in st.session_state:
-    st.session_state.avisos = {}
+st.write(f"-----   INICIO CHAT   -----")
 
 if para_quien in st.session_state.avisos:
     del st.session_state.avisos[para_quien]
-
-@st.fragment(run_every="3s")
-def mostrar_avisos():
-    if st.session_state.avisos:
-        with st.container(border=True):
-            st.markdown("**🔔 Avisos**")
-            for chat_aviso in list(st.session_state.avisos.keys()):
-                if chat_aviso == "Todos":
-                    texto_aviso = "🔔 ¡Te llegó un mensaje nuevo en Todos!"
-                else:
-                    texto_aviso = f"🔔 ¡Te llegó un mensaje nuevo de {chat_aviso}!"
-                if st.button(texto_aviso + " - 👉", key=f"aviso_{chat_aviso}", type="primary", use_container_width=True):
-                    st.session_state.chat_actual = chat_aviso
-                    if chat_aviso in st.session_state.avisos:
-                        del st.session_state.avisos[chat_aviso]
-                    st.rerun()
-
-mostrar_avisos()
 
 @st.fragment(run_every="3s")
 def mostrar_mensajes():
