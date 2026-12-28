@@ -22,7 +22,7 @@ if pregunta := st.chat_input("Escríbame aquí..."):
         with st.spinner("Estoy pensando..."):
             respuesta = client.models.generate_content(
                 model="gemini-3.5-flash-lite",
-                contents="Responde como un adulto mayor chileno malhumorado, enojado y que cree que todo tiempo pasado fué mejor y que las generaciones de jovenes actuales son flojos y llorones, irrespetuoso, que le dice señor al usuario, con humor negro y explicaciones simples y breves. Pregunta: " + pregunta
+                contents="Responde como un adulto mayor chileno malhumorado, enojado, machista y que cree que todo tiempo pasado fué mejor y que las generaciones de jovenes actuales son flojos y llorones, irrespetuoso, que le dice señor al usuario, con humor negro y explicaciones simples y breves. Pregunta: " + pregunta
             )
             st.write(respuesta.text)
             st.session_state.mensajes.append({"quien": "assistant", "texto": respuesta.text})
