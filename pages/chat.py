@@ -69,15 +69,36 @@ def bajar_al_final():
     components.html("""
     <script>
         function bajar() {
-            var main = window.parent.document.querySelector('section.main');
-            if (main) {
-                main.scrollTo({top: main.scrollHeight, behavior: 'auto'});
+            var doc = window.parent.document;
+            var final = doc.getElementById('final_chat');
+            if (final) {
+                final.scrollIntoView({behavior: 'auto', block: 'end'});
             }
+            var selectores = [
+                '[data-testid="stMain"]',
+                '[data-testid="stAppViewContainer"]',
+                'section.main',
+                '.main',
+                'main'
+            ];
+            selectores.forEach(function(s) {
+                var el = doc.querySelector(s);
+                if (el) {
+                    el.scrollTop = el.scrollHeight;
+                }
+            });
+            doc.documentElement.scrollTop = doc.documentElement.scrollHeight;
+            doc.body.scrollTop = doc.body.scrollHeight;
         }
         bajar();
-        setTimeout(bajar, 300);
-        setTimeout(bajar, 800);
-        setTimeout(bajar, 1500);
+        var veces = 0;
+        var intervalo = setInterval(function() {
+            bajar();
+            veces++;
+            if (veces > 10) {
+                clearInterval(intervalo);
+            }
+        }, 300);
     </script>
     """, height=0)
 
@@ -252,5 +273,6 @@ else:
 
 st.page_link("app.py", label="⬅️ Volver a Inicio")
 
-# 👇 NUEVO: baja siempre al entrar a esta página o al seleccionar un chat
+# 👇 Marca invisible del final + bajar siempre al entrar
+st.markdown('<div id="final_chat"></div>', unsafe_allow_html=True)
 bajar_al_final()
