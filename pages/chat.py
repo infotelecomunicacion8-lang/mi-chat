@@ -46,6 +46,7 @@ if "usuario" not in st.session_state:
     nombre = st.text_input("Tu nombre")
     clave = st.text_input("Tu contraseña", type="password")
     if st.button("Entrar al chat"):
+        st.page_link("app.py", label="⬅️ Volver a Inicio")
         if nombre in USUARIOS and USUARIOS[nombre] == clave:
             st.session_state.usuario = nombre
             try:
