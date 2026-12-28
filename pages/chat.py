@@ -144,40 +144,12 @@ if "usuario" not in st.session_state:
 
 yo = st.session_state.usuario
 
-# 👇 Esta parte queda fija arriba
-with st.container(key="header_fijo"):
-    col1, col2 = st.columns([1, 3])
-    col1.write(f"Sesion **{yo}** 👋")
-    if col2.button("Cerrar sesión"):
-        try:
-            supabase.table("ultimo_visto").upsert(
-                {"usuario": yo, "ultimo_id": st.session_state.get("ultimo_id", 0)},
-                on_conflict="usuario"
-            ).execute()
-        except:
-            pass
-        del st.session_state.usuario
-        st.rerun()
-
-    opciones = [c for c in CHATS_PERMITIDOS.get(yo, []) if c != yo]
-    if not opciones:
-        opciones = ["Todos"]
-    if "chat_actual" in st.session_state and st.session_state.chat_actual not in opciones:
-        st.session_state.chat_actual = opciones[0]
-
-    para_quien = st.selectbox("💬 Chatear con:", opciones, key="chat_actual")
-
-st.write(f"-----   INICIO CHAT   -----")
-st.markdown('<div style="height: 1rem"></div>', unsafe_allow_html=True)
-
 if "ultimo_id" not in st.session_state:
     st.session_state.ultimo_id = 0
 if "avisos" not in st.session_state:
     st.session_state.avisos = {}
 
-if para_quien in st.session_state.avisos:
-    del st.session_state.avisos[para_quien]
-
+# 👇 Avisos: si no hay, no dibuja nada y no ocupa espacio
 @st.fragment(run_every="3s")
 def mostrar_avisos():
     if st.session_state.avisos:
@@ -194,7 +166,37 @@ def mostrar_avisos():
                         del st.session_state.avisos[chat_aviso]
                     st.rerun()
 
-mostrar_avisos()
+# 👇 Esta parte queda fija arriba
+with st.container(key="header_fijo"):
+    col1, col2 = st.columns([1, 3])
+    col1.write(f"Sesion **{yo}** 👋")
+    if col2.button("Cerrar sesión"):
+        try:
+            supabase.table("ultimo_visto").upsert(
+                {"usuario": yo, "ultimo_id": st.session_state.get("ultimo_id", 0)},
+                on_conflict="usuario"
+            ).execute()
+        except:
+            pass
+        del st.session_state.usuario
+        st.rerun()
+
+    # 👇 Alerta aquí: bajo Cerrar sesión y arriba de la lista
+    mostrar_avisos()
+
+    opciones = [c for c in CHATS_PERMITIDOS.get(yo, []) if c != yo]
+    if not opciones:
+        opciones = ["Todos"]
+    if "chat_actual" in st.session_state and st.session_state.chat_actual not in opciones:
+        st.session_state.chat_actual = opciones[0]
+
+    para_quien = st.selectbox("💬 Chatear con:", opciones, key="chat_actual")
+
+st.write(f"-----   INICIO CHAT   -----")
+st.markdown('<div style="height: 1rem"></div>', unsafe_allow_html=True)
+
+if para_quien in st.session_state.avisos:
+    del st.session_state.avisos[para_quien]
 
 @st.fragment(run_every="3s")
 def mostrar_mensajes():
