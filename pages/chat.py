@@ -222,8 +222,13 @@ def mostrar_mensajes():
         st.markdown(f"**{m['nombre']} ({hora}):** {m['texto']}")
         cantidad_visible += 1
 
+    # 👇 Baja si hay mensajes nuevos O si cambió de chat
     clave_cantidad = f"cantidad_{para_quien}"
-    if st.session_state.get(clave_cantidad) != cantidad_visible:
+    cambio_de_chat = st.session_state.get("chat_anterior") != para_quien
+    if cambio_de_chat:
+        st.session_state["chat_anterior"] = para_quien
+
+    if cambio_de_chat or st.session_state.get(clave_cantidad) != cantidad_visible:
         st.session_state[clave_cantidad] = cantidad_visible
         bajar_al_final()
 
