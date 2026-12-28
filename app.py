@@ -13,3 +13,6 @@ with col1:
 
     if st.button("🤖 Ir al Chatbot", use_container_width=True):
         st.switch_page("pages/chatbot.py")
+
+    if st.button("🤖 Ir al Chat", use_container_width=True):
+        st.switch_page("pages/chat.py")
