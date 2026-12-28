@@ -37,12 +37,23 @@ st.markdown("""
     header {visibility: hidden;}
     footer {visibility: hidden;}
     .st-key-header_fijo {
-        position: sticky;
+        position: fixed;
         top: 0;
+        left: 1rem;
+        right: 1rem;
         z-index: 999;
         background-color: #0e1117;
         padding-top: 0.5rem;
         padding-bottom: 0.5rem;
+    }
+    @media (min-width: 768px) {
+        .st-key-header_fijo {
+            left: 22rem;
+            right: 3rem;
+        }
+    }
+    .block-container {
+        padding-top: 7rem;
     }
 </style>
 """, unsafe_allow_html=True)
@@ -94,7 +105,7 @@ if "usuario" not in st.session_state:
 
 yo = st.session_state.usuario
 
-# 👇 Esta parte queda fija arriba al bajar
+# 👇 Esta parte queda fija arriba
 with st.container(key="header_fijo"):
     col1, col2 = st.columns([3, 1])
     col1.write(f"Sesion **{yo}** 👋")
@@ -187,7 +198,6 @@ def mostrar_mensajes():
             except:
                 pass
 
-    # 👇 Contamos los mensajes de este chat
     cantidad_visible = 0
 
     for m in mensajes:
@@ -207,7 +217,6 @@ def mostrar_mensajes():
         st.markdown(f"**{m['nombre']} ({hora}):** {m['texto']}")
         cantidad_visible += 1
 
-    # 👇 Si cambió la cantidad, bajamos al final
     clave_cantidad = f"cantidad_{para_quien}"
     if st.session_state.get(clave_cantidad) != cantidad_visible:
         st.session_state[clave_cantidad] = cantidad_visible
