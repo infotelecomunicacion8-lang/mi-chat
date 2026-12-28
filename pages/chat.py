@@ -55,6 +55,12 @@ st.markdown("""
     .block-container {
         padding-top: 7rem;
     }
+    .st-key-header_fijo [data-testid="stSelectbox"] {
+        max-width: 300px;
+    }
+    div[data-baseweb="popover"] {
+        max-width: 300px !important;
+    }
 </style>
 """, unsafe_allow_html=True)
 
