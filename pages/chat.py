@@ -54,12 +54,23 @@ st.markdown("""
     }
     .block-container {
         padding-top: 7rem;
+        padding-bottom: 1rem;
     }
     .st-key-header_fijo [data-testid="stSelectbox"] {
         max-width: 300px;
     }
     div[data-baseweb="popover"] {
         max-width: 300px !important;
+    }
+    [data-testid="stVerticalBlock"] {
+        gap: 0.3rem;
+    }
+    hr {
+        margin-top: 0.3rem;
+        margin-bottom: 0.3rem;
+    }
+    [data-testid="stMarkdownContainer"] p {
+        margin-bottom: 0.2rem;
     }
 </style>
 """, unsafe_allow_html=True)
@@ -254,8 +265,6 @@ def mostrar_mensajes():
         bajar_al_final()
 
 mostrar_mensajes()
-
-st.divider()
 
 if para_quien == "Todos" and yo not in GRUPOS["Todos"]:
     st.warning("🔒 No eres del grupo Todos. Solo puedes chatear en privado.")
