@@ -111,11 +111,16 @@ if shown == 0:
 
 st.divider()
 
-with st.sidebar:
-    st.header("Menú")
+col1, col2, col3 = st.columns([1, 1, 1])
+
+with col1:
     if st.button("🇺🇸 Ir a Practicar", use_container_width=True):
         st.switch_page("pages/practica.py")
+
+with col2:
     if st.button("🤖 Ir al Chatbot", use_container_width=True):
         st.switch_page("pages/chatbot.py")
+
+with col3:
     if st.button("🤖 Ir al Chat", use_container_width=True):
         st.switch_page("pages/chat.py")
