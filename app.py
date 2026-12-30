@@ -36,16 +36,8 @@ st.markdown("""
     box-shadow: 0 4px 12px rgba(124, 58, 237, 0.35);
     margin-bottom: 10px;
 }
-.card {
-    border: 1px solid #e5e7eb;
-    border-radius: 14px;
-    padding: 16px 18px;
-    margin-bottom: 6px;
-    background: white;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
-}
-.card h3 { margin: 0 0 8px 0; color: #111827; }
-.card p { margin: 10px 0 0 0; color: #374151; }
+.card-info h3 { margin: 0 0 8px 0; color: #111827; }
+.card-info p { margin: 10px 0 0 0; color: #374151; }
 .tag {
     display: inline-block;
     background: #eff6ff;
@@ -66,6 +58,11 @@ st.markdown("""
     font-size: 13px;
 }
 .stButton > button { border-radius: 999px; }
+div[data-testid="stVerticalBlockBorderWrapper"] {
+    border-radius: 14px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    margin-bottom: 10px;
+}
 </style>
 """, unsafe_allow_html=True)
 
@@ -176,7 +173,7 @@ with main:
                 st.write("No tiene mensajes todavía.")
             for m in inbox.data:
                 nuevo = "🔵 " if not m["is_read"] else ""
-                with st.expander(f"{nuevo}{m['subject']} — de {m['sender']}"):
+                with st.expander(f"{nuevo}{m['subject']} - de {m['sender']}"):
                     st.write(m["body"])
                     if not m["is_read"]:
                         supabase.table("messages").update({"is_read": True}).eq("id", m["id"]).execute()
@@ -203,16 +200,31 @@ with main:
             continue
         shown += 1
         bio_html = f"<p>{p['bio']}</p>" if p.get("bio") else ""
-        st.markdown(f"""
-        <div class="card">
-            <h3>{p['name']} — {p['country']}</h3>
-            <span class="tag">🗣️ Nativo: {p['native_language']}</span>
-            <span class="tag green">🎯 Aprende: {p['wants_to_learn']}</span>
-            {bio_html}
-        </div>
-        """, unsafe_allow_html=True)
-        if "user" in st.session_state and st.session_state.user != p["name"]:
-            with st.expander(f"✉️ Enviar mensaje a {p['name']}"):
+
+        with st.container(border=True):
+            info, accion = st.columns([4, 1], vertical_alignment="center")
+            with info:
+                st.markdown(f"""
+                <div class="card-info">
+                    <h3>{p['name']} - {p['country']}</h3>
+                    <span class="tag">🗣️ Nativo: {p['native_language']}</span>
+                    <span class="tag green">🎯 Aprende: {p['wants_to_learn']}</span>
+                    {bio_html}
+                </div>
+                """, unsafe_allow_html=True)
+            with accion:
+                if "user" in st.session_state and st.session_state.user != p["name"]:
+                    if st.button("✉️ Mensaje", key=f"open{p['id']}", use_container_width=True):
+                        if st.session_state.get("open_msg") == p["id"]:
+                            st.session_state.open_msg = None
+                        else:
+                            st.session_state.open_msg = p["id"]
+                        st.rerun()
+                elif "user" not in st.session_state:
+                    st.caption("Cree su perfil arriba para enviarle un mensaje.")
+
+            if st.session_state.get("open_msg") == p["id"] and "user" in st.session_state and st.session_state.user != p["name"]:
+                st.divider()
                 subject = st.text_input("Asunto", key=f"s{p['id']}")
                 body = st.text_area("Mensaje", key=f"b{p['id']}")
                 if st.button("Enviar", key=f"send{p['id']}") and body:
@@ -220,9 +232,8 @@ with main:
                         "sender": st.session_state.user, "recipient": p["name"],
                         "subject": subject, "body": body, "is_read": False
                     }).execute()
+                    st.session_state.open_msg = None
                     st.success("Mensaje enviado ✅")
-        elif "user" not in st.session_state:
-            st.caption("Cree su perfil arriba para poder enviarle un mensaje.")
 
     if shown == 0:
         st.info("Todavía no hay publicaciones con esos filtros. ¡Sea el primero en publicar la suya!")
