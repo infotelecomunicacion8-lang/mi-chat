@@ -75,7 +75,8 @@ div[class*="st-key-tarjeta"] label p {
 }
 div[class*="st-key-tarjeta"] [data-testid="stCaptionContainer"],
 div[class*="st-key-tarjeta"] [data-testid="stCaptionContainer"] p {
-    color: #6b7280 !important;
+    color: #111827 !important;
+    font-weight: 600;
 }
 </style>
 """, unsafe_allow_html=True)
