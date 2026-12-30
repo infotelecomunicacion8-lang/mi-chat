@@ -1,9 +1,7 @@
 import streamlit as st
 from supabase import create_client
 
-SUPABASE_URL = "TU_URL"
-SUPABASE_KEY = "TU_KEY_ANON"
-supabase = create_client(SUPABASE_URL, SUPABASE_KEY)
+supabase = create_client(st.secrets["SUPABASE_URL"], st.secrets["SUPABASE_KEY"])
 
 LANGUAGES = ["Español", "Inglés", "Portugués", "Francés", "Alemán", "Italiano",
              "Chino mandarín", "Japonés", "Coreano", "Ruso", "Árabe", "Hindi",
