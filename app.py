@@ -252,12 +252,15 @@ with main:
                 st.divider()
                 body = st.text_area("Mensaje", key=f"b{p['id']}")
                 if st.button("Enviar", key=f"send{p['id']}") and body:
-                    supabase.table("messages").insert({
-                        "sender": st.session_state.user, "recipient": p["name"],
-                        "subject": "", "body": body, "is_read": False
-                    }).execute()
-                    st.session_state.open_msg = None
-                    st.success("Mensaje enviado ✅")
+                    try:
+                        supabase.table("messages").insert({
+                            "sender": st.session_state.user, "recipient": p["name"],
+                            "subject": "Mensaje", "body": body, "is_read": False
+                        }).execute()
+                        st.session_state.open_msg = None
+                        st.success("Mensaje enviado ✅")
+                    except Exception as e:
+                        st.error(f"Error real: {e}")
 
     if shown == 0:
         st.info("Todavía no hay publicaciones con esos filtros. ¡Sea el primero en publicar la suya!")
