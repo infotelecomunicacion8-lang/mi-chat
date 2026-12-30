@@ -109,13 +109,23 @@ with main:
         if st.button(f"👤 Mi perfil ({st.session_state.user})", use_container_width=True):
             st.session_state.show_profile = not st.session_state.get("show_profile", False)
     else:
-        if st.button("➕ Crear mi perfil / Entrar", use_container_width=True):
+        if st.button("➕ Entrar / Crear mi perfil", use_container_width=True):
             st.session_state.show_profile = not st.session_state.get("show_profile", False)
 
     if st.session_state.get("show_profile"):
         if "user" not in st.session_state:
-            tab1, tab2 = st.tabs(["Crear mi perfil", "Ya tengo perfil"])
+            tab1, tab2 = st.tabs(["Ya tengo perfil", "Crear mi perfil"])
             with tab1:
+                name = st.text_input("Su nombre", key="entrar_name")
+                password = st.text_input("Su clave", type="password", key="entrar_pass")
+                if st.button("Entrar"):
+                    res = supabase.table("perfiles").select("*").eq("name", name).eq("password", password).execute()
+                    if res.data:
+                        st.session_state.user = name
+                        st.rerun()
+                    else:
+                        st.error("Nombre o clave incorrectos")
+            with tab2:
                 name = st.text_input("Nombre", key="crear_name")
                 password = st.text_input("Clave", type="password", key="crear_pass")
                 country = st.text_input("País", key="crear_country")
@@ -134,16 +144,6 @@ with main:
                         st.rerun()
                     else:
                         st.error("Falta nombre, clave o idioma que quiere aprender")
-            with tab2:
-                name = st.text_input("Su nombre", key="entrar_name")
-                password = st.text_input("Su clave", type="password", key="entrar_pass")
-                if st.button("Entrar"):
-                    res = supabase.table("perfiles").select("*").eq("name", name).eq("password", password).execute()
-                    if res.data:
-                        st.session_state.user = name
-                        st.rerun()
-                    else:
-                        st.error("Nombre o clave incorrectos")
         else:
             mio = supabase.table("perfiles").select("*").eq("name", st.session_state.user).execute().data
             if mio:
