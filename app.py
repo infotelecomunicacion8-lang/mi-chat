@@ -58,16 +58,19 @@ st.markdown("""
     font-size: 13px;
 }
 .stButton > button { border-radius: 999px; }
-div[data-testid="stVerticalBlockBorderWrapper"] {
+div[data-testid="stVerticalBlockBorderWrapper"],
+div[data-testid="stVerticalBlockBorderWrapper"] > div,
+div[data-testid="stVerticalBlockBorderWrapper"] div[data-testid="stVerticalBlock"],
+div[data-testid="stVerticalBlockBorderWrapper"] div[data-testid="stHorizontalBlock"],
+div[data-testid="stVerticalBlockBorderWrapper"] div[data-testid="stColumn"] {
     background: white !important;
+}
+div[data-testid="stVerticalBlockBorderWrapper"] {
     border: 1px solid #e5e7eb !important;
     border-radius: 14px;
     box-shadow: 0 2px 8px rgba(0,0,0,0.06);
     margin-bottom: 10px;
     padding: 6px 10px;
-}
-div[data-testid="stVerticalBlockBorderWrapper"] > div {
-    background: white !important;
 }
 </style>
 """, unsafe_allow_html=True)
