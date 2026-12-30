@@ -96,6 +96,13 @@ with aside:
         st.switch_page("pages/chatbot.py")
     if st.button("💬 Chat", use_container_width=True):
         st.switch_page("pages/chat.py")
+    if "user" in st.session_state:
+        st.divider()
+        st.caption(f"Conectado como {st.session_state.user}")
+        if st.button("🚪 Cerrar sesión", use_container_width=True):
+            del st.session_state.user
+            st.session_state.show_profile = False
+            st.rerun()
 
 with main:
     if "user" in st.session_state:
@@ -138,7 +145,6 @@ with main:
                     else:
                         st.error("Nombre o clave incorrectos")
         else:
-            # --- EDITAR MI PERFIL ---
             mio = supabase.table("perfiles").select("*").eq("name", st.session_state.user).execute().data
             if mio:
                 mio = mio[0]
@@ -159,7 +165,11 @@ with main:
                         st.rerun()
 
             st.subheader("✉️ Mi correo interno")
-            inbox = supabase.table("messages").select("*").eq("recipient", st.session_state.user).order("id", desc=True).execute()
+            try:
+                inbox = supabase.table("messages").select("*").eq("recipient", st.session_state.user).order("id", desc=True).execute()
+            except Exception:
+                st.warning("Falta crear la tabla messages en Supabase.")
+                inbox = type("obj", (), {"data": []})()
             if not inbox.data:
                 st.write("No tiene mensajes todavía.")
             for m in inbox.data:
@@ -168,9 +178,6 @@ with main:
                     st.write(m["body"])
                     if not m["is_read"]:
                         supabase.table("messages").update({"is_read": True}).eq("id", m["id"]).execute()
-            if st.button("Cerrar sesión"):
-                del st.session_state.user
-                st.rerun()
 
     st.divider()
     st.subheader("🌍 Gente buscando intercambio")
