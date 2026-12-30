@@ -45,6 +45,7 @@ st.markdown("""
     box-shadow: 0 2px 8px rgba(0,0,0,0.06);
 }
 .card h3 { margin: 0 0 8px 0; color: #111827; }
+.card p { margin: 10px 0 0 0; color: #374151; }
 .tag {
     display: inline-block;
     background: #eff6ff;
@@ -53,9 +54,9 @@ st.markdown("""
     border-radius: 999px;
     font-size: 13px;
     margin-right: 6px;
+    margin-bottom: 4px;
 }
 .tag.green { background: #ecfdf5; color: #047857; }
-.tag.amber { background: #fffbeb; color: #b45309; }
 .footer {
     margin-top: 30px;
     padding: 18px;
@@ -76,6 +77,14 @@ st.markdown("""
 </div>
 """, unsafe_allow_html=True)
 
+def pedir_idiomas_con_nivel(prefijo):
+    wants = st.multiselect("Quiero aprender", LANGUAGES, key=f"{prefijo}_wants")
+    partes = []
+    for lang in wants:
+        nivel = st.selectbox(f"Mi nivel en {lang}", LEVELS, key=f"{prefijo}_nivel_{lang}")
+        partes.append(f"{lang} ({nivel})")
+    return ", ".join(partes)
+
 # ================= ASIDE + MAIN =================
 aside, main = st.columns([1, 3])
 
@@ -89,7 +98,6 @@ with aside:
         st.switch_page("pages/chat.py")
 
 with main:
-    # --- BOTÓN DE PERFIL ---
     if "user" in st.session_state:
         if st.button(f"👤 Mi perfil ({st.session_state.user})", use_container_width=True):
             st.session_state.show_profile = not st.session_state.get("show_profile", False)
@@ -101,26 +109,27 @@ with main:
         if "user" not in st.session_state:
             tab1, tab2 = st.tabs(["Crear mi perfil", "Ya tengo perfil"])
             with tab1:
-                name = st.text_input("Nombre")
-                password = st.text_input("Clave", type="password")
-                country = st.text_input("País")
-                native = st.selectbox("Idioma nativo", LANGUAGES)
-                wants = st.multiselect("Quiero aprender", LANGUAGES)
-                level = st.selectbox("Mi nivel", LEVELS)
+                name = st.text_input("Nombre", key="crear_name")
+                password = st.text_input("Clave", type="password", key="crear_pass")
+                country = st.text_input("País", key="crear_country")
+                native = st.selectbox("Idioma nativo", LANGUAGES, key="crear_native")
+                wants_text = pedir_idiomas_con_nivel("crear")
+                bio = st.text_area("Presentación: ¿qué busca?", key="crear_bio",
+                                   placeholder="Ej: Busco practicar conversación en inglés los fines de semana. Puedo ayudar con español chileno.")
                 if st.button("Publicar mi perfil"):
-                    if name and password and wants:
+                    if name and password and wants_text:
                         supabase.table("perfiles").insert({
                             "name": name, "password": password, "country": country,
                             "native_language": native,
-                            "wants_to_learn": ", ".join(wants), "level": level
+                            "wants_to_learn": wants_text, "level": "", "bio": bio
                         }).execute()
                         st.session_state.user = name
                         st.rerun()
                     else:
                         st.error("Falta nombre, clave o idioma que quiere aprender")
             with tab2:
-                name = st.text_input("Su nombre")
-                password = st.text_input("Su clave", type="password")
+                name = st.text_input("Su nombre", key="entrar_name")
+                password = st.text_input("Su clave", type="password", key="entrar_pass")
                 if st.button("Entrar"):
                     res = supabase.table("perfiles").select("*").eq("name", name).eq("password", password).execute()
                     if res.data:
@@ -129,6 +138,26 @@ with main:
                     else:
                         st.error("Nombre o clave incorrectos")
         else:
+            # --- EDITAR MI PERFIL ---
+            mio = supabase.table("perfiles").select("*").eq("name", st.session_state.user).execute().data
+            if mio:
+                mio = mio[0]
+                with st.expander("✏️ Editar mi perfil"):
+                    e_country = st.text_input("País", value=mio.get("country") or "", key="edit_country")
+                    e_native = st.selectbox("Idioma nativo", LANGUAGES,
+                                            index=LANGUAGES.index(mio["native_language"]) if mio.get("native_language") in LANGUAGES else 0,
+                                            key="edit_native")
+                    e_wants = pedir_idiomas_con_nivel("edit")
+                    e_bio = st.text_area("Presentación: ¿qué busca?", value=mio.get("bio") or "", key="edit_bio")
+                    if st.button("Guardar cambios"):
+                        datos = {"country": e_country, "native_language": e_native, "bio": e_bio}
+                        if e_wants:
+                            datos["wants_to_learn"] = e_wants
+                            datos["level"] = ""
+                        supabase.table("perfiles").update(datos).eq("name", st.session_state.user).execute()
+                        st.success("Perfil actualizado ✅")
+                        st.rerun()
+
             st.subheader("✉️ Mi correo interno")
             inbox = supabase.table("messages").select("*").eq("recipient", st.session_state.user).order("id", desc=True).execute()
             if not inbox.data:
@@ -159,17 +188,18 @@ with main:
             continue
         if f_wants != "Todos" and f_wants not in (p["wants_to_learn"] or ""):
             continue
-        if f_level != "Todos" and p["level"] != f_level:
+        if f_level != "Todos" and f_level not in (p["wants_to_learn"] or "") and p.get("level") != f_level:
             continue
         if f_country and f_country.lower() not in (p["country"] or "").lower():
             continue
         shown += 1
+        bio_html = f"<p>{p['bio']}</p>" if p.get("bio") else ""
         st.markdown(f"""
         <div class="card">
             <h3>{p['name']} — {p['country']}</h3>
             <span class="tag">🗣️ Nativo: {p['native_language']}</span>
             <span class="tag green">🎯 Aprende: {p['wants_to_learn']}</span>
-            <span class="tag amber">📊 {p['level']}</span>
+            {bio_html}
         </div>
         """, unsafe_allow_html=True)
         if "user" in st.session_state and st.session_state.user != p["name"]:
