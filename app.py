@@ -58,19 +58,20 @@ st.markdown("""
     font-size: 13px;
 }
 .stButton > button { border-radius: 999px; }
-div[data-testid="stVerticalBlockBorderWrapper"],
-div[data-testid="stVerticalBlockBorderWrapper"] > div,
-div[data-testid="stVerticalBlockBorderWrapper"] div[data-testid="stVerticalBlock"],
-div[data-testid="stVerticalBlockBorderWrapper"] div[data-testid="stHorizontalBlock"],
-div[data-testid="stVerticalBlockBorderWrapper"] div[data-testid="stColumn"] {
+div[class*="st-key-tarjeta"] {
     background: white !important;
-}
-div[data-testid="stVerticalBlockBorderWrapper"] {
-    border: 1px solid #e5e7eb !important;
+    border: 1px solid #e5e7eb;
     border-radius: 14px;
     box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    padding: 16px 18px;
     margin-bottom: 10px;
-    padding: 6px 10px;
+}
+div[class*="st-key-tarjeta"] div {
+    background: transparent !important;
+}
+div[class*="st-key-tarjeta"] label,
+div[class*="st-key-tarjeta"] label p {
+    color: #111827 !important;
 }
 </style>
 """, unsafe_allow_html=True)
@@ -210,7 +211,7 @@ with main:
         shown += 1
         bio_html = f"<p>{p['bio']}</p>" if p.get("bio") else ""
 
-        with st.container(border=True):
+        with st.container(key=f"tarjeta{p['id']}"):
             info, accion = st.columns([4, 1], vertical_alignment="center")
             with info:
                 st.markdown(f"""
