@@ -78,6 +78,16 @@ div[class*="st-key-tarjeta"] [data-testid="stCaptionContainer"] p {
     color: #111827 !important;
     font-weight: 600;
 }
+div[class*="st-key-tarjeta"] input,
+div[class*="st-key-tarjeta"] textarea {
+    color: #111827 !important;
+    caret-color: #111827 !important;
+    background: white !important;
+}
+div[class*="st-key-tarjeta"] input::placeholder,
+div[class*="st-key-tarjeta"] textarea::placeholder {
+    color: #9ca3af !important;
+}
 </style>
 """, unsafe_allow_html=True)
 
@@ -188,7 +198,7 @@ with main:
                 st.write("No tiene mensajes todavía.")
             for m in inbox.data:
                 nuevo = "🔵 " if not m["is_read"] else ""
-                with st.expander(f"{nuevo}{m['subject']} - de {m['sender']}"):
+                with st.expander(f"{nuevo}Mensaje de {m['sender']}"):
                     st.write(m["body"])
                     if not m["is_read"]:
                         supabase.table("messages").update({"is_read": True}).eq("id", m["id"]).execute()
@@ -240,12 +250,11 @@ with main:
 
             if st.session_state.get("open_msg") == p["id"] and "user" in st.session_state and st.session_state.user != p["name"]:
                 st.divider()
-                subject = st.text_input("Asunto", key=f"s{p['id']}")
                 body = st.text_area("Mensaje", key=f"b{p['id']}")
                 if st.button("Enviar", key=f"send{p['id']}") and body:
                     supabase.table("messages").insert({
                         "sender": st.session_state.user, "recipient": p["name"],
-                        "subject": subject, "body": body, "is_read": False
+                        "subject": "", "body": body, "is_read": False
                     }).execute()
                     st.session_state.open_msg = None
                     st.success("Mensaje enviado ✅")
