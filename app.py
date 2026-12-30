@@ -169,8 +169,8 @@ with main:
             st.subheader("✉️ Mi correo interno")
             try:
                 inbox = supabase.table("messages").select("*").eq("recipient", st.session_state.user).order("id", desc=True).execute()
-            except Exception:
-                st.warning("Falta crear la tabla messages en Supabase.")
+            except Exception as e:
+                st.error(f"Error real: {e}")
                 inbox = type("obj", (), {"data": []})()
             if not inbox.data:
                 st.write("No tiene mensajes todavía.")
