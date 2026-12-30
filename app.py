@@ -10,8 +10,48 @@ LANGUAGES = ["Español", "Inglés", "Portugués", "Francés", "Alemán", "Italia
              "Tailandés", "Indonesio", "Persa", "Hebreo", "Catalán", "Quechua"]
 LEVELS = ["Principiante", "Intermedio", "Avanzado"]
 
-st.title("Práctica de página web 🇺🇸")
-st.write("Aquí se viene a webear")
+st.markdown("""
+<style>
+.banner {
+    background: linear-gradient(135deg, #2563eb, #7c3aed);
+    padding: 28px 24px;
+    border-radius: 16px;
+    color: white;
+    text-align: center;
+    margin-bottom: 16px;
+}
+.banner h1 { margin: 0; font-size: 32px; }
+.banner p { margin: 6px 0 0 0; opacity: 0.9; }
+.card {
+    border: 1px solid #e5e7eb;
+    border-radius: 14px;
+    padding: 16px 18px;
+    margin-bottom: 6px;
+    background: white;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+}
+.card h3 { margin: 0 0 8px 0; color: #111827; }
+.tag {
+    display: inline-block;
+    background: #eff6ff;
+    color: #1d4ed8;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 13px;
+    margin-right: 6px;
+}
+.tag.green { background: #ecfdf5; color: #047857; }
+.tag.amber { background: #fffbeb; color: #b45309; }
+.stButton > button { border-radius: 999px; }
+</style>
+""", unsafe_allow_html=True)
+
+st.markdown("""
+<div class="banner">
+    <h1>Práctica de página web 🇺🇸</h1>
+    <p>Aquí se viene a webear</p>
+</div>
+""", unsafe_allow_html=True)
 
 # --- BOTÓN DE PERFIL: cambia según si ya entró o no ---
 if "user" in st.session_state:
@@ -90,21 +130,26 @@ for p in profiles:
     if f_country and f_country.lower() not in (p["country"] or "").lower():
         continue
     shown += 1
-    with st.container(border=True):
-        st.markdown(f"### {p['name']} — {p['country']}")
-        st.write(f"🗣️ Nativo: **{p['native_language']}** · Quiere aprender: **{p['wants_to_learn']}** · Nivel: {p['level']}")
-        if "user" in st.session_state and st.session_state.user != p["name"]:
-            with st.expander(f"✉️ Enviar mensaje a {p['name']}"):
-                subject = st.text_input("Asunto", key=f"s{p['id']}")
-                body = st.text_area("Mensaje", key=f"b{p['id']}")
-                if st.button("Enviar", key=f"send{p['id']}") and body:
-                    supabase.table("messages").insert({
-                        "sender": st.session_state.user, "recipient": p["name"],
-                        "subject": subject, "body": body, "is_read": False
-                    }).execute()
-                    st.success("Mensaje enviado ✅")
-        elif "user" not in st.session_state:
-            st.caption("Cree su perfil arriba para poder enviarle un mensaje.")
+    st.markdown(f"""
+    <div class="card">
+        <h3>{p['name']} — {p['country']}</h3>
+        <span class="tag">🗣️ Nativo: {p['native_language']}</span>
+        <span class="tag green">🎯 Aprende: {p['wants_to_learn']}</span>
+        <span class="tag amber">📊 {p['level']}</span>
+    </div>
+    """, unsafe_allow_html=True)
+    if "user" in st.session_state and st.session_state.user != p["name"]:
+        with st.expander(f"✉️ Enviar mensaje a {p['name']}"):
+            subject = st.text_input("Asunto", key=f"s{p['id']}")
+            body = st.text_area("Mensaje", key=f"b{p['id']}")
+            if st.button("Enviar", key=f"send{p['id']}") and body:
+                supabase.table("messages").insert({
+                    "sender": st.session_state.user, "recipient": p["name"],
+                    "subject": subject, "body": body, "is_read": False
+                }).execute()
+                st.success("Mensaje enviado ✅")
+    elif "user" not in st.session_state:
+        st.caption("Cree su perfil arriba para poder enviarle un mensaje.")
 
 if shown == 0:
     st.info("Todavía no hay publicaciones con esos filtros. ¡Sea el primero en publicar la suya!")
