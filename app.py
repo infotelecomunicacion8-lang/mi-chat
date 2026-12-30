@@ -127,6 +127,7 @@ with main:
                         st.error("Nombre o clave incorrectos")
             with tab2:
                 name = st.text_input("Nombre", key="crear_name")
+                email = st.text_input("Email", key="crear_email", placeholder="ejemplo@correo.com")
                 password = st.text_input("Clave", type="password", key="crear_pass")
                 country = st.text_input("País", key="crear_country")
                 native = st.selectbox("Idioma nativo", LANGUAGES, key="crear_native")
@@ -134,21 +135,22 @@ with main:
                 bio = st.text_area("Presentación: ¿qué busca?", key="crear_bio",
                                    placeholder="Ej: Busco practicar conversación en inglés los fines de semana. Puedo ayudar con español chileno.")
                 if st.button("Publicar mi perfil"):
-                    if name and password and wants_text:
+                    if name and password and wants_text and "@" in email:
                         supabase.table("perfiles").insert({
-                            "name": name, "password": password, "country": country,
+                            "name": name, "email": email, "password": password, "country": country,
                             "native_language": native,
                             "wants_to_learn": wants_text, "level": "", "bio": bio
                         }).execute()
                         st.session_state.user = name
                         st.rerun()
                     else:
-                        st.error("Falta nombre, clave o idioma que quiere aprender")
+                        st.error("Falta nombre, email válido, clave o idioma que quiere aprender")
         else:
             mio = supabase.table("perfiles").select("*").eq("name", st.session_state.user).execute().data
             if mio:
                 mio = mio[0]
                 with st.expander("✏️ Editar mi perfil"):
+                    e_email = st.text_input("Email", value=mio.get("email") or "", key="edit_email")
                     e_country = st.text_input("País", value=mio.get("country") or "", key="edit_country")
                     e_native = st.selectbox("Idioma nativo", LANGUAGES,
                                             index=LANGUAGES.index(mio["native_language"]) if mio.get("native_language") in LANGUAGES else 0,
@@ -156,7 +158,7 @@ with main:
                     e_wants = pedir_idiomas_con_nivel("edit")
                     e_bio = st.text_area("Presentación: ¿qué busca?", value=mio.get("bio") or "", key="edit_bio")
                     if st.button("Guardar cambios"):
-                        datos = {"country": e_country, "native_language": e_native, "bio": e_bio}
+                        datos = {"email": e_email, "country": e_country, "native_language": e_native, "bio": e_bio}
                         if e_wants:
                             datos["wants_to_learn"] = e_wants
                             datos["level"] = ""
