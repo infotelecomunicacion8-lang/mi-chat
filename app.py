@@ -25,12 +25,15 @@ st.markdown("""
 .header h1 { margin: 0; font-size: 32px; }
 .header p { margin: 6px 0 0 0; opacity: 0.9; }
 .aside {
-    background: #f8fafc;
-    border: 1px solid #e5e7eb;
+    background: linear-gradient(135deg, #2563eb, #7c3aed);
     border-radius: 14px;
-    padding: 14px;
-    text-align: center;
+    padding: 14px 18px;
+    color: white;
     font-weight: bold;
+    font-size: 18px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    box-shadow: 0 4px 12px rgba(124, 58, 237, 0.35);
     margin-bottom: 10px;
 }
 .card {
@@ -77,7 +80,7 @@ st.markdown("""
 aside, main = st.columns([1, 3])
 
 with aside:
-    st.markdown('<div class="aside">🧭 Menú</div>', unsafe_allow_html=True)
+    st.markdown('<div class="aside">Menú</div>', unsafe_allow_html=True)
     if st.button("🇺🇸 Practicar", use_container_width=True):
         st.switch_page("pages/practica.py")
     if st.button("🤖 Chatbot", use_container_width=True):
