@@ -1,4 +1,6 @@
 import streamlit as st
+import smtplib
+from email.message import EmailMessage
 from supabase import create_client
 
 supabase = create_client(st.secrets["SUPABASE_URL"], st.secrets["SUPABASE_KEY"])
@@ -11,6 +13,19 @@ LANGUAGES = ["Español", "Inglés", "Portugués", "Francés", "Alemán", "Italia
 LEVELS = ["Principiante", "Intermedio", "Avanzado"]
 
 st.set_page_config(layout="wide")
+
+def enviar_aviso(destino, remitente):
+    msg = EmailMessage()
+    msg["Subject"] = f"💬 Tiene un mensaje nuevo de {remitente}"
+    msg["From"] = st.secrets["GMAIL_USER"]
+    msg["To"] = destino
+    msg.set_content(
+        f"Hola,\n\n{remitente} le envió un mensaje en Práctica de página web.\n"
+        f"Entre a la página, inicie sesión y revise su correo interno para leerlo.\n"
+    )
+    with smtplib.SMTP_SSL("smtp.gmail.com", 465) as smtp:
+        smtp.login(st.secrets["GMAIL_USER"], st.secrets["GMAIL_APP_PASSWORD"])
+        smtp.send_message(msg)
 
 st.markdown("""
 <style>
@@ -259,6 +274,12 @@ with main:
                         }).execute()
                         st.session_state.open_msg = None
                         st.success("Mensaje enviado ✅")
+                        if p.get("email"):
+                            try:
+                                enviar_aviso(p["email"], st.session_state.user)
+                                st.info(f"Aviso enviado a su correo 📧")
+                            except Exception as e:
+                                st.warning(f"El mensaje se envió, pero el aviso por correo falló: {e}")
                     except Exception as e:
                         st.error(f"Error real: {e}")
 
