@@ -23,7 +23,10 @@ def enviar_aviso(destino, remitente):
         f"Hola,\n\n{remitente} le envió un mensaje en Práctica de página web.\n"
         f"Entre a la página, inicie sesión y revise su correo interno para leerlo.\n"
     )
-    with smtplib.SMTP_SSL("smtp.gmail.com", 465) as smtp:
+    with smtplib.SMTP("smtp.gmail.com", 587, timeout=20) as smtp:
+        smtp.ehlo()
+        smtp.starttls()
+        smtp.ehlo()
         smtp.login(st.secrets["GMAIL_USER"], st.secrets["GMAIL_APP_PASSWORD"])
         smtp.send_message(msg)
 
@@ -277,7 +280,7 @@ with main:
                         if p.get("email"):
                             try:
                                 enviar_aviso(p["email"], st.session_state.user)
-                                st.info(f"Aviso enviado a su correo 📧")
+                                st.info("Aviso enviado a su correo 📧")
                             except Exception as e:
                                 st.warning(f"El mensaje se envió, pero el aviso por correo falló: {e}")
                     except Exception as e:
