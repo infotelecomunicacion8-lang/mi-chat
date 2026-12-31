@@ -1,6 +1,5 @@
 import streamlit as st
-import smtplib
-from email.message import EmailMessage
+import requests
 from supabase import create_client
 
 supabase = create_client(st.secrets["SUPABASE_URL"], st.secrets["SUPABASE_KEY"])
@@ -15,20 +14,26 @@ LEVELS = ["Principiante", "Intermedio", "Avanzado"]
 st.set_page_config(layout="wide")
 
 def enviar_aviso(destino, remitente):
-    msg = EmailMessage()
-    msg["Subject"] = f"💬 Tiene un mensaje nuevo de {remitente}"
-    msg["From"] = st.secrets["GMAIL_USER"]
-    msg["To"] = destino
-    msg.set_content(
-        f"Hola,\n\n{remitente} le envió un mensaje en Práctica de página web.\n"
-        f"Entre a la página, inicie sesión y revise su correo interno para leerlo.\n"
+    respuesta = requests.post(
+        "https://api.brevo.com/v3/smtp/email",
+        headers={
+            "accept": "application/json",
+            "api-key": st.secrets["BREVO_API_KEY"],
+            "content-type": "application/json",
+        },
+        json={
+            "sender": {"name": "Práctica de página web", "email": st.secrets["GMAIL_USER"]},
+            "to": [{"email": destino}],
+            "subject": f"💬 Tiene un mensaje nuevo de {remitente}",
+            "textContent": (
+                f"Hola,\n\n{remitente} le envió un mensaje en Práctica de página web.\n"
+                f"Entre a la página, inicie sesión y revise su correo interno para leerlo.\n"
+            ),
+        },
+        timeout=20,
     )
-    with smtplib.SMTP("smtp.gmail.com", 587, timeout=20) as smtp:
-        smtp.ehlo()
-        smtp.starttls()
-        smtp.ehlo()
-        smtp.login(st.secrets["GMAIL_USER"], st.secrets["GMAIL_APP_PASSWORD"])
-        smtp.send_message(msg)
+    if respuesta.status_code >= 400:
+        raise Exception(respuesta.text)
 
 st.markdown("""
 <style>
